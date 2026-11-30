@@ -34,7 +34,7 @@ stop() {
 	log "STOPPED: $*"
 	job_issue "Open-days check stopped" "$*" "backend/scripts/watch_open_days.sh on $(hostname) stopped at $(date -u +%Y-%m-%dT%H:%M:%SZ): $*
 
-New open days are not reaching the site until this is fixed; the next hourly run tries again. Log: $state/open_days.log. Close this issue once fixed."
+New open days are not reaching the site until this is fixed; the next hourly run tries again. Log: $state/open_days.log. Close this issue once fixed." || true
 	exit 1
 }
 

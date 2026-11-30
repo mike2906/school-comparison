@@ -33,7 +33,7 @@ stop() {
 	# One open issue says the publish needs a look; a stop with a new reason comments on it.
 	job_issue "Automatic cut-off publish stopped" "$*" "backend/scripts/publish_cutoffs.sh on $(hostname) stopped at $(date -u +%Y-%m-%dT%H:%M:%SZ): $*
 
-New admission rounds are not reaching the site until this is fixed. Log: $state/publish_cutoffs.log. Close this issue once fixed."
+New admission rounds are not reaching the site until this is fixed. Log: $state/publish_cutoffs.log. Close this issue once fixed." || true
 	exit 1
 }
 field() { python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])" "$1" "$2"; }
