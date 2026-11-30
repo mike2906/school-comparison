@@ -227,6 +227,8 @@ async function main() {
 
   const browser = await chromium.launch()
   const context = await browser.newContext({ viewport: VIEWPORT, isMobile: true, hasTouch: true, deviceScaleFactor: 2 })
+  // Robot visits skip Cloudflare Web Analytics' beacon, as in e2e/live/live.js.
+  await context.route(/^https:\/\/([\w-]+\.)*cloudflareinsights\.com\//, route => route.fulfill({ contentType: 'text/javascript', body: '' }))
   const results = []
   let next = 0
   await Promise.all(Array.from({ length: CONCURRENCY }, async () => {

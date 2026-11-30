@@ -95,6 +95,18 @@ phase): delete it there first, or import it with
 `is_robots_txt_managed` is the older managed-robots.txt switch, replaced by Bot Preference
 Sync in September 2026; it is set to `false`, which is also the provider's default.
 
+## Visitor counts (Web Analytics)
+
+Cloudflare Web Analytics counts visits to `schooldecider.com` (account → Web analytics →
+schooldecider.com, set to "Enable with JS Snippet installation"). The snippet is in
+`frontend/index.html` and loads only on the live hostname, so Pages previews and local runs
+are not counted. The dashboard's automatic injection was on from Oct 2026 but never reached
+the Pages-served HTML, so nothing was counted until 2026-11-30. It sets no cookies and keeps
+only counts (pages, referrers, countries, devices, page speed), so the site needs no consent
+banner. The site token in the snippet is public by design. The live flows and the UI scan
+answer the beacon with an empty script so robot visits are not counted
+(`frontend/e2e/live/live.js`).
+
 ## Switching to schooldecider.bg
 
 1. Add the `.bg` zone to Cloudflare; set `site_host` and `zone_id` in `terraform.tfvars`.
@@ -111,3 +123,5 @@ Sync in September 2026; it is set to `false`, which is also the provider's defau
    config manages one zone, so that needs a second small set of resources.
 5. The API token must cover the new zone. Re-verify Search Console and Bing, resubmit the
    sitemap, and update the CARTO key's domain restriction.
+6. Visitor counts: add the `.bg` hostname to the Web Analytics site (or a new site) and
+   change the hostname check and token in `frontend/index.html`.

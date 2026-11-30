@@ -111,6 +111,15 @@ export async function findSchool(what, test, listTest = () => true, limit = 80) 
 
 export class NoSchoolError extends Error {}
 
+/**
+ * The live site loads Cloudflare Web Analytics' beacon (index.html, infra/README.md). Robot
+ * visits would count as parents, so they get an empty script instead (an empty answer, not
+ * a failed request, which the UI scan would report).
+ */
+export async function skipVisitorCount(context) {
+  await context.route(/^https:\/\/([\w-]+\.)*cloudflareinsights\.com\//, route => route.fulfill({ contentType: 'text/javascript', body: '' }))
+}
+
 let browser
 export let page
 const requestErrors = []
@@ -127,6 +136,7 @@ export function liveBrowser(viewport = PHONE) {
   beforeEach(async () => {
     requestErrors.length = 0
     const context = await browser.newContext({ viewport, isMobile: viewport === PHONE, hasTouch: viewport === PHONE })
+    await skipVisitorCount(context)
     page = await context.newPage()
     page.setDefaultTimeout(20_000)
     page.on('pageerror', error => requestErrors.push(`page error: ${error.message}`))
