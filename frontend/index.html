@@ -55,6 +55,18 @@
         setTimeout(function () { style.remove() }, 4000)
       })()
     </script>
+    <script>
+      // Cloudflare Web Analytics: cookieless page counts (no personal data, no consent
+      // banner needed), on the live site only so previews and local runs are not counted.
+      // The token is public by design; infra/README.md → Visitor counts.
+      if (location.hostname === 'schooldecider.com') {
+        var beacon = document.createElement('script')
+        beacon.defer = true
+        beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js'
+        beacon.setAttribute('data-cf-beacon', '{"token": "0b3052b847b34b14b10a7f7d0ea8073d"}')
+        document.head.appendChild(beacon)
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
