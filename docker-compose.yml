@@ -2,6 +2,8 @@ services:
   postgres:
     image: postgres:16-alpine
     container_name: sofia_schools_db
+    # Back by itself whenever Docker Desktop starts (it stayed down 24-30 Nov 2026 after a restart).
+    restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres

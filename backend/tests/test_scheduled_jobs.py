@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-SCRIPTS = ["lib/scheduled_job.sh", "refresh_fees.sh", "refresh_facts.sh", "refresh_register.sh"]
+SCRIPTS = ["lib/scheduled_job.sh", "lib/job_issue.sh", "refresh_fees.sh", "refresh_facts.sh", "refresh_register.sh"]
 
 # `uv run python -m app.scrapers.cli <command> ...`: records the call and plays the next planned
 # run from $UV_PLAN: the schools it reads, what it spends, how it stops.
@@ -48,9 +48,14 @@ if run.get("killed"):
 json.dump({"schools": len(results), "spent_usd": run["spent"], "stopped": run.get("stopped"), "results": results},
           open(out, "w"))
 '''
-DOCKER_STUB = "#!/bin/sh\necho 'fake dump'\n"
+DOCKER_STUB = """#!/bin/sh
+case "$*" in *pg_isready*) [ -z "$DB_DOWN" ] || exit 1; exit 0;; esac
+echo 'fake dump'
+"""
+# `gh issue list` prints $GH_OPEN (an open issue's number) when set.
 GH_STUB = """#!/bin/sh
 echo "gh $*" >> "$CALLS.gh"
+case "$*" in "issue list"*) [ -z "$GH_OPEN" ] || echo "$GH_OPEN";; esac
 """
 PUBLISH_STUB = """#!/bin/sh
 if [ "$1" = "--lock-path" ]; then echo "$SCHEDULED_STATE_DIR/publish.lock"; exit 0; fi
@@ -379,3 +384,35 @@ def test_no_update_while_a_publish_runs(pc):
         pc.run("refresh_fees.sh", "2026-11-01T02:20", [{"schools": [1], "spent": 0.5}])
     assert pc.code == 0 and not (pc.checkout / "backend/app/fix.py").exists()
     assert "a publish is running" in pc.log("fees")
+
+
+def test_a_launch_db_that_does_not_answer_opens_one_issue_and_closes_it_when_back(pc):
+    pc.run("refresh_fees.sh", "2026-10-20T12:20")
+    pc.run("refresh_fees.sh", "2026-11-24T09:20", DB_DOWN="1")
+    assert pc.code == 1 and pc.calls == []
+    assert 'issue create' in pc.issues and "Launch database down" in pc.issues
+    assert "does not answer" in pc.log("fees")
+    # Every later hour while it is down: logged only.
+    pc.run("refresh_fees.sh", "2026-11-24T10:20", DB_DOWN="1", GH_OPEN="9")
+    assert pc.code == 1 and "issue create" not in pc.issues and "issue comment" not in pc.issues
+    # Back: the first job to see it closes the issue, then carries on as usual.
+    pc.run("refresh_fees.sh", "2026-11-30T14:20", [{"schools": [1], "spent": 0.1}], GH_OPEN="9")
+    assert "issue close 9" in pc.issues and pc.code == 0 and pc.published
+    assert "launch DB answers again" in pc.log("fees")
+
+
+def test_a_stop_with_a_new_reason_comments_on_the_open_issue(pc):
+    pc.run("refresh_fees.sh", "2026-10-20T12:20")
+    (pc.checkout / "backend/stray.txt").write_text("x")
+    pc.run("refresh_fees.sh", "2026-11-01T02:20")
+    assert pc.code == 1 and "issue create" in pc.issues
+    # The same reason the next hour: log only.
+    pc.run("refresh_fees.sh", "2026-11-01T03:20", GH_OPEN="7")
+    assert pc.code == 1 and "issue comment" not in pc.issues and "issue create" not in pc.issues
+    # Another reason: a comment on the open issue, not a second issue.
+    (pc.checkout / "backend/stray.txt").unlink()
+    with open(pc.checkout / "backend/scripts/refresh_facts.sh", "a") as f:
+        f.write("# edited\n")
+    pc.run("refresh_fees.sh", "2026-11-01T04:20", GH_OPEN="7")
+    assert pc.code == 1 and "issue comment 7" in pc.issues and "issue create" not in pc.issues
+    assert "local changes" in pc.issues
