@@ -288,3 +288,15 @@ test('a school page carries schema.org data that cannot break out of its script'
   assert.doesNotMatch(script, /</)
   assert.equal(JSON.parse(script).address.streetAddress, '1 Main St</script>')
 })
+
+test('a school page with a stated fee puts it in the title instead of the site name', () => {
+  const fee = (amount, extra = {}) => ({ id: amount, category: 'tuition', amount, currency: 'EUR', period: 'yearly', year_status: 'current', ...extra })
+  const range = school({ admission_info: { admin_district: 'Младост' }, locations: [], pricing: [fee(11400), fee(13400, { id: 2 })] })
+  assert.equal(schoolPage(range, translator('bg'), 'bg', { districts }).title, 'Училище, район Младост · такси от €11 400 на година')
+  assert.equal(schoolPage(range, t, 'en', { districts }).title, 'School <One>, Mladost district · fees from €11,400 per year')
+  const one = school({ pricing: [fee(700, { period: 'monthly' })] })
+  assert.equal(schoolPage(one, t, 'en').title, 'School <One> · fee €700 per month')
+  // An older year's fee is not this year's: the title keeps the site name.
+  const dated = school({ pricing: [fee(9000, { year_status: 'dated_other' })] })
+  assert.equal(schoolPage(dated, t, 'en').title, 'School <One> · Sofia Schools')
+})

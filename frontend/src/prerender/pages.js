@@ -111,16 +111,34 @@ function nvoLine(result, t, language) {
   })
 }
 
-function tuitionLine(school, t) {
-  // This year's fee, not next year's: the description has no room to label the year.
+function seoTuition(school) {
+  // This year's fee, not next year's: a description or title has no room to label the year.
   const tuition = statedTuition(school?.pricing, { intake: false })
   // Euro only, in the period the school states (never annualised), and never an older
-  // year's fee, which the description has no room to label as such.
-  if (!tuition || tuition.currency !== 'EUR' || !tuition.period || tuition.yearStatus === 'dated_other') return ''
+  // year's fee, which there is no room to label as such.
+  if (!tuition || tuition.currency !== 'EUR' || !tuition.period || tuition.yearStatus === 'dated_other') return null
+  return tuition
+}
+
+function tuitionLine(school, t) {
+  const tuition = seoTuition(school)
+  if (!tuition) return ''
   const [min, max] = [tuition.min, tuition.max].map((value) => Math.round(value))
   const period = t(`pricing.per.${tuition.period}`)
   const [one, range] = tuition.total ? ['seo.totalOne', 'seo.totalRange'] : ['seo.tuitionOne', 'seo.tuitionRange']
   return min === max ? t(one, { min, period }) : t(range, { min, max, period })
+}
+
+/**
+ * The fee for a school page's title. Parents search "<school> такси" or "цени", and a title
+ * that answers it gets the click; the lowest fee keeps the title short.
+ */
+function titleFee(school, t, language) {
+  const tuition = seoTuition(school)
+  if (!tuition) return ''
+  const [min, max] = [tuition.min, tuition.max].map((value) => Math.round(value))
+  const amount = new Intl.NumberFormat(language === 'bg' ? 'bg-BG' : 'en-GB').format(min)
+  return t(min === max ? 'seo.titleFee' : 'seo.titleFeeFrom', { amount, period: t(`pricing.per.${tuition.period}`) })
 }
 
 /**
@@ -247,7 +265,7 @@ export function fixedPages(t, language, listedSchools = []) {
     },
     {
       routePath: '/admission',
-      title: `${t('admissionCalc.title')} · ${siteName}`,
+      title: t('seo.admissionTitle'),
       description: truncate(t('admissionCalc.intro')),
       canonicalPath: '/admission',
       sitemap: true,
@@ -383,8 +401,9 @@ export function schoolPage(school, t, language, { listed = true, districts = nul
 
   return {
     routePath: `/schools/${school.id}`,
-    // The district is what parents add to a school's name when they search.
-    title: `${[name, districtText].filter(Boolean).join(', ')} · ${t('nav.title')}`,
+    // The district is what parents add to a school's name when they search. A stated fee
+    // takes the site name's place, to keep the title short enough to show in full.
+    title: `${[name, districtText].filter(Boolean).join(', ')} · ${titleFee(school, t, language) || t('nav.title')}`,
     description: truncate(description),
     canonicalPath: `/schools/${school.id}`,
     jsonLd: origin ? schoolJsonLd(school, { name, url: canonicalUrl(`/schools/${school.id}`, language, origin), language, district, listed, t }) : null,

@@ -151,8 +151,8 @@ function SchoolDetailPage({ schoolId = null, embedded = false, onClose = null })
     const previousTitle = document.title
     const name = getSchoolName(school, i18n.language)
     // Landing straight on the page keeps the prerendered title, which adds the district
-    // (src/prerender/pages.js): it is the one search engines index.
-    if (!previousTitle.startsWith(`${name}, `)) document.title = `${name} · ${t('nav.title')}`
+    // and the fee (src/prerender/pages.js): it is the one search engines index.
+    if (!previousTitle.startsWith(`${name}, `) && !previousTitle.startsWith(`${name} · `)) document.title = `${name} · ${t('nav.title')}`
     return () => {
       document.title = previousTitle
     }

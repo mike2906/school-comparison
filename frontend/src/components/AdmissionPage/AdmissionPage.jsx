@@ -89,7 +89,8 @@ function AdmissionPage() {
 
   useEffect(() => {
     const previous = document.title
-    document.title = `${t('admissionCalc.title')} · ${t('nav.title')}`
+    // The same title as the prerendered page (src/prerender/pages.js), which search engines index.
+    document.title = t('seo.admissionTitle')
     return () => {
       document.title = previous
     }
