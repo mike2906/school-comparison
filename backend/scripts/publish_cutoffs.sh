@@ -26,15 +26,14 @@ database="${BACKUP_DATABASE:-sofia_schools}"
 mkdir -p "$state" "$backups"
 exec >> "$state/publish_cutoffs.log" 2>&1
 log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $*"; }
+# shellcheck source=lib/job_issue.sh
+. "$repo_root/backend/scripts/lib/job_issue.sh"
 stop() {
 	log "STOPPED: $*"
-	# One open issue says the publish needs a look; later stops only add to the log.
-	title="Automatic cut-off publish stopped"
-	if [ -z "$(gh issue list -R "$repo" --state open --search "in:title \"$title\"" --json number -q '.[0].number' 2>/dev/null)" ]; then
-		gh issue create -R "$repo" --title "$title" --body "backend/scripts/publish_cutoffs.sh on $(hostname) stopped at $(date -u +%Y-%m-%dT%H:%M:%SZ): $*
+	# One open issue says the publish needs a look; a stop with a new reason comments on it.
+	job_issue "Automatic cut-off publish stopped" "$*" "backend/scripts/publish_cutoffs.sh on $(hostname) stopped at $(date -u +%Y-%m-%dT%H:%M:%SZ): $*
 
-New admission rounds are not reaching the site until this is fixed. Log: $state/publish_cutoffs.log. Close this issue once fixed." > /dev/null || true
-	fi
+New admission rounds are not reaching the site until this is fixed. Log: $state/publish_cutoffs.log. Close this issue once fixed." || true
 	exit 1
 }
 field() { python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])" "$1" "$2"; }
@@ -57,6 +56,7 @@ head="$(git -C "$archive" rev-parse origin/cutoff-data)"
 
 exec 9>>"$("$repo_root/backend/scripts/publish_snapshot.sh" --lock-path)"
 flock -w 3600 9 || stop "the publish lock was held for an hour"
+require_db
 # A run that held the lock may have published this commit meanwhile.
 [ "$head" != "$(cat "$state/cutoffs_published_sha" 2>/dev/null)" ] || exit 0
 # Published but the live check failed last time: check again before anything new.

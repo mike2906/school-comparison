@@ -28,20 +28,20 @@ database="${BACKUP_DATABASE:-sofia_schools}"
 mkdir -p "$state" "$backups"
 exec >> "$state/open_days.log" 2>&1
 log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $*"; }
+# shellcheck source=lib/job_issue.sh
+. "$repo_root/backend/scripts/lib/job_issue.sh"
 stop() {
 	log "STOPPED: $*"
-	title="Open-days check stopped"
-	if [ -z "$(gh issue list -R "$repo" --state open --search "in:title \"$title\"" --json number -q '.[0].number' 2>/dev/null)" ]; then
-		gh issue create -R "$repo" --title "$title" --body "backend/scripts/watch_open_days.sh on $(hostname) stopped at $(date -u +%Y-%m-%dT%H:%M:%SZ): $*
+	job_issue "Open-days check stopped" "$*" "backend/scripts/watch_open_days.sh on $(hostname) stopped at $(date -u +%Y-%m-%dT%H:%M:%SZ): $*
 
-New open days are not reaching the site until this is fixed; the next hourly run tries again. Log: $state/open_days.log. Close this issue once fixed." > /dev/null || true
-	fi
+New open days are not reaching the site until this is fixed; the next hourly run tries again. Log: $state/open_days.log. Close this issue once fixed." || true
 	exit 1
 }
 
 # One check at a time; a check still running when cron fires again is left to finish.
 exec 8>>"$state/open_days.lock"
 flock -n 8 || exit 0
+require_db
 
 # "unpublished" marks a run whose dates changed but whose publish failed: publish first.
 if [ ! -f "$state/open_days_unpublished" ]; then

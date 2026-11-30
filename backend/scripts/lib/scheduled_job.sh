@@ -22,14 +22,13 @@ today="$(date -u -d "@$now" +%F)"
 mkdir -p "$state" "$backups"
 exec >> "$state/$job.log" 2>&1
 log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $*"; }
+# shellcheck source=job_issue.sh
+. "$(dirname "${BASH_SOURCE[0]}")/job_issue.sh"
 stop() {
 	log "STOPPED: $*"
-	local name="$title stopped"
-	if [ -z "$(gh issue list -R "$repo" --state open --search "in:title \"$name\"" --json number -q '.[0].number' 2>/dev/null)" ]; then
-		gh issue create -R "$repo" --title "$name" --body "backend/scripts/refresh_$job.sh on $(hostname) stopped at $(date -u +%Y-%m-%dT%H:%M:%SZ): $*
+	job_issue "$title stopped" "$*" "backend/scripts/refresh_$job.sh on $(hostname) stopped at $(date -u +%Y-%m-%dT%H:%M:%SZ): $*
 
-Log: $state/$job.log. The job tries again the next day (a failed publish, the next hour). Close this issue once fixed." > /dev/null || true
-	fi
+Log: $state/$job.log. The job tries again the next day (a failed publish, the next hour). Close this issue once fixed." || true
 	exit 1
 }
 
@@ -37,6 +36,7 @@ Log: $state/$job.log. The job tries again the next day (a failed publish, the ne
 take_lock() {
 	exec 8>>"$state/scheduled.lock"
 	flock -n 8 || exit 0
+	require_db
 }
 
 # Cron runs whatever is checked out, so only merged code may run: no local edits to tracked
@@ -60,6 +60,7 @@ job_files=(
 	backend/alembic.ini
 	backend/app/services/provider_costs.py
 	backend/scripts/lib/scheduled_job.sh
+	backend/scripts/lib/job_issue.sh
 	backend/scripts/refresh_fees.sh
 	backend/scripts/refresh_facts.sh
 	backend/scripts/refresh_register.sh
@@ -72,12 +73,9 @@ job_files=(
 # One issue (once) that a job ran without updating; the run goes on.
 warn() {
 	log "NOT UPDATED: $*"
-	local name="$title: checkout not updated"
-	if [ -z "$(gh issue list -R "$repo" --state open --search "in:title \"$name\"" --json number -q '.[0].number' 2>/dev/null)" ]; then
-		gh issue create -R "$repo" --title "$name" --body "backend/scripts/refresh_$job.sh on $(hostname) ran at $(date -u +%Y-%m-%dT%H:%M:%SZ) on $(git -C "$repo_root" rev-parse --short HEAD) without updating to origin/main: $*
+	job_issue "$title: checkout not updated" "$*" "backend/scripts/refresh_$job.sh on $(hostname) ran at $(date -u +%Y-%m-%dT%H:%M:%SZ) on $(git -C "$repo_root" rev-parse --short HEAD) without updating to origin/main: $*
 
-Log: $state/$job.log. Close this issue once the checkout is updated." > /dev/null || true
-	fi
+Log: $state/$job.log. Close this issue once the checkout is updated." || true
 }
 
 # Before a run, fast-forward the checkout to origin/main, so merged fixes reach the schedule

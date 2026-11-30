@@ -2,7 +2,16 @@
 
 The launch DB lives on Mike's PC (WSL), so the jobs that write to it and publish run there from
 cron. Each one runs hourly and does nothing until it is due, so a laptop that slept catches up
-at the next hour. Each opens one GitHub issue when it stops.
+at the next hour. Each opens one GitHub issue when it stops; a later stop with a different reason
+comments on that open issue (`backend/scripts/lib/job_issue.sh`), so a new cause is not hidden
+behind an old open issue.
+
+**The launch DB must be up.** Every job first checks that `sofia_schools_db` answers
+(`pg_isready`). If not, the jobs share one issue, "Launch database down", and stop; the first job
+that finds it answering again closes the issue. The container has `restart: unless-stopped`
+(docker-compose.yml), so it comes back whenever Docker Desktop starts; Docker Desktop itself must
+be set to start when Windows signs in (Settings, General). It sat down 24-30 Nov 2026 after a
+restart, with no new issue, because the jobs' issues were already open from older failures.
 
 | Script | Due | Spend cap | Publishes | Issue when it stops |
 |---|---|---|---|---|
