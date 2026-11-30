@@ -803,6 +803,8 @@
     "totalRange": "Общо такси: €{{min}}–€{{max}} на {{period}}",
     "titleFee": "такса €{{amount}} на {{period}}",
     "titleFeeFrom": "такси от €{{amount}} на {{period}}",
+    "titleTotal": "общо такси €{{amount}} на {{period}}",
+    "titleTotalFrom": "общо такси от €{{amount}} на {{period}}",
     "admissionTitle": "Калкулатор на точки за прием: детска градина, 1. и 8. клас"
   },
   "dzi": {

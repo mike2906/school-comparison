@@ -28,6 +28,7 @@ import {
   getNvoSubjectKey,
   isAverageMetric,
 } from '../utils/nvo.js'
+import { formatAmount } from '../utils/format.js'
 import { statedTuition } from '../utils/pricing.js'
 import { getSchoolFacts } from '../utils/schoolFacts.js'
 import { directorySections } from '../utils/schoolDirectory.js'
@@ -137,8 +138,9 @@ function titleFee(school, t, language) {
   const tuition = seoTuition(school)
   if (!tuition) return ''
   const [min, max] = [tuition.min, tuition.max].map((value) => Math.round(value))
-  const amount = new Intl.NumberFormat(language === 'bg' ? 'bg-BG' : 'en-GB').format(min)
-  return t(min === max ? 'seo.titleFee' : 'seo.titleFeeFrom', { amount, period: t(`pricing.per.${tuition.period}`) })
+  // A printed total of several fees is named as one, as in the description (tuitionLine).
+  const [one, from] = tuition.total ? ['seo.titleTotal', 'seo.titleTotalFrom'] : ['seo.titleFee', 'seo.titleFeeFrom']
+  return t(min === max ? one : from, { amount: formatAmount(min, language), period: t(`pricing.per.${tuition.period}`) })
 }
 
 /**
@@ -402,7 +404,7 @@ export function schoolPage(school, t, language, { listed = true, districts = nul
   return {
     routePath: `/schools/${school.id}`,
     // The district is what parents add to a school's name when they search. A stated fee
-    // takes the site name's place, to keep the title short enough to show in full.
+    // takes the site name's place: the site name shows beside the result anyway.
     title: `${[name, districtText].filter(Boolean).join(', ')} · ${titleFee(school, t, language) || t('nav.title')}`,
     description: truncate(description),
     canonicalPath: `/schools/${school.id}`,

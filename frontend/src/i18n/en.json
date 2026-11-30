@@ -803,6 +803,8 @@
     "totalRange": "Total fees: €{{min}}–€{{max}} per {{period}}",
     "titleFee": "fee €{{amount}} per {{period}}",
     "titleFeeFrom": "fees from €{{amount}} per {{period}}",
+    "titleTotal": "total fees €{{amount}} per {{period}}",
+    "titleTotalFrom": "total fees from €{{amount}} per {{period}}",
     "admissionTitle": "Admission points calculator: kindergarten, 1st and 8th grade"
   },
   "dzi": {
