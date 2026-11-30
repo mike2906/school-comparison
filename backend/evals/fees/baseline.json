@@ -2,5 +2,7 @@
  "model": "openrouter/openai/gpt-6-luna",
  "trials": 6,
  "wrong_rate": 0.1038,
- "found_rate": 0.5161
+ "found_rate": 0.5161,
+ "services_wrong_rate": 0.0,
+ "services_found_rate": 0.5784
 }

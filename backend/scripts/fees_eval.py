@@ -15,6 +15,12 @@ or the keep rules. A row counts as:
 - duplicate: a second row on a key fee already matched. It counts against the wrong rate:
   a fee published twice is an error a parent sees.
 
+What tuition includes is scored apart, per school, against ``evals/fees/services_key.json``
+(food, materials, transport, extended day each included or left out, as the saved pages
+say): a claim is a service one way or the other on any of the school's tuition rows. It is
+wrong when the key says the other way or nothing (the yearly cost table would then call
+food included where the page never says so); a key statement is found when a claim matches it.
+
 A key fee is found when a row, or one of a row's payment options, matches its amount and
 category. Amounts are compared in euro (BGN at 1.95583) within 1 %. The main-price rate is
 the share of schools whose key lists tuition where a row found at least one tuition fee: whether a
@@ -37,6 +43,7 @@ import asyncio
 import datetime
 import json
 import sys
+from collections.abc import Set as AbstractSet
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -67,6 +74,7 @@ BASELINE = EVAL_DIR / "baseline.json"
 ACCURACY = BACKEND.parent / "docs" / "accuracy"
 # step3 and step4 are blind keys; cases holds keys written for one school's known problem (596's extras).
 KEY_SETS = ("step3", "step4", "cases")
+SERVICES_KEY = EVAL_DIR / "services_key.json"
 BGN_PER_EUR = Decimal("1.95583")
 TOLERANCE = Decimal("0.01")
 READ_TIMEOUT_SECONDS = 240  # as the stage's read
@@ -76,6 +84,11 @@ READ_TIMEOUT_SECONDS = 240  # as the stage's read
 # deviations of that difference: the check catches a large regression, not a small one.
 MAX_WRONG_RISE = 0.06
 MAX_FOUND_DROP = 0.09
+# What tuition includes rests on 34 key statements and about 20 claims a trial, pooled over the
+# trials: one trial found 53 to 68 % of them (PR #566's run, 0 wrong claims in 3 trials), so
+# these margins catch the reader losing or inventing several, not one.
+MAX_SERVICES_WRONG_RISE = 0.15
+MAX_SERVICES_FOUND_DROP = 0.15
 
 
 def load_key() -> dict[int, list[dict[str, Any]]]:
@@ -92,6 +105,46 @@ def load_key() -> dict[int, list[dict[str, Any]]]:
             )
             key[blind["school_id"]] = fees
     return key
+
+
+def load_services_key() -> tuple[dict[int, dict[str, bool]], dict[int, set[str]]]:
+    """Each school's stated services (service -> included) and the services left unscored."""
+    data = json.loads(SERVICES_KEY.read_text(encoding="utf-8"))
+    stated = {
+        int(school_id): {service: entry["included"] for service, entry in services.items()}
+        for school_id, services in data["schools"].items()
+    }
+    unscored = {int(school_id): set(services) for school_id, services in data.get("unscored", {}).items()}
+    return stated, unscored
+
+
+def score_services(
+    rows: list[Any], stated: dict[str, bool], unscored: AbstractSet[str] = frozenset()
+) -> dict[str, Any]:
+    """The reader's claims about what one school's tuition includes, against the key."""
+    claims: set[tuple[str, bool]] = set()
+    for row in rows:
+        if _value(row.category) != "tuition":
+            continue
+        context = row.pricing_context or {}
+        claims |= {(service, True) for service in context.get("includes") or []}
+        claims |= {(service, False) for service in context.get("excludes") or []}
+    claims = {claim for claim in claims if claim[0] not in unscored}
+    # A service claimed both ways is a contradiction on the page we show: never right.
+    both = {service for service, included in claims if (service, not included) in claims}
+    right = sorted(service for service, included in claims if stated.get(service) is included and service not in both)
+    wrong = sorted(
+        f"{service} {'included' if included else 'left out'}, key "
+        + ("not stated" if service not in stated else "the other way")
+        for service, included in claims
+        if stated.get(service) is not included
+    )
+    return {
+        "service_claims": len(claims),
+        "services_right": right,
+        "services_wrong": wrong,
+        "services_stated": len(stated),
+    }
 
 
 def _euro(amount: Any, currency: Any) -> Decimal | None:
@@ -245,7 +298,21 @@ def _note(fee: Any, checks: list[str]) -> dict[str, Any]:
 def summarize(schools: dict[int, dict[str, Any]]) -> dict[str, Any]:
     counts = {
         name: 0
-        for name in ("rows", "right", "blank", "wrong", "duplicate", "found", "site_fees", "price_schools", "price_shown")
+        for name in (
+            "rows",
+            "right",
+            "blank",
+            "wrong",
+            "duplicate",
+            "found",
+            "site_fees",
+            "price_schools",
+            "price_shown",
+            "service_claims",
+            "services_right",
+            "services_wrong",
+            "services_stated",
+        )
     }
     for school in schools.values():
         counts["price_schools"] += school["has_tuition"]
@@ -255,14 +322,32 @@ def summarize(schools: dict[int, dict[str, Any]]) -> dict[str, Any]:
             counts[row["verdict"]] += 1
         counts["found"] += len(school["found"])
         counts["site_fees"] += school["site_fees"]
+        counts["service_claims"] += school.get("service_claims", 0)
+        counts["services_right"] += len(school.get("services_right", []))
+        counts["services_wrong"] += len(school.get("services_wrong", []))
+        counts["services_stated"] += school.get("services_stated", 0)
     return counts | {
         "wrong_rate": round((counts["wrong"] + counts["duplicate"]) / counts["rows"], 4) if counts["rows"] else 0.0,
         "found_rate": round(counts["found"] / counts["site_fees"], 4) if counts["site_fees"] else 0.0,
-        "main_price_rate": round(counts["price_shown"] / counts["price_schools"], 4) if counts["price_schools"] else 0.0,
+        "main_price_rate": round(counts["price_shown"] / counts["price_schools"], 4)
+        if counts["price_schools"]
+        else 0.0,
+        "services_wrong_rate": round(counts["services_wrong"] / counts["service_claims"], 4)
+        if counts["service_claims"]
+        else 0.0,
+        "services_found_rate": round(counts["services_right"] / counts["services_stated"], 4)
+        if counts["services_stated"]
+        else 0.0,
     }
 
 
-async def run_trial(cases: list[dict[str, Any]], key: dict[int, list], workers: int, spend: Spend) -> dict[str, Any]:
+async def run_trial(
+    cases: list[dict[str, Any]],
+    key: dict[int, list],
+    workers: int,
+    spend: Spend,
+    services_key: tuple[dict[int, dict[str, bool]], dict[int, set[str]]] | None = None,
+) -> dict[str, Any]:
     gate = asyncio.Semaphore(workers)
     schools: dict[int, dict[str, Any]] = {}
     errors: dict[int, str] = {}
@@ -280,7 +365,12 @@ async def run_trial(cases: list[dict[str, Any]], key: dict[int, list], workers: 
             except Exception as exc:  # one failed read is that school's, not the run's
                 errors[school_id] = f"{type(exc).__name__}: {str(exc)[:200]}"
                 return
-        schools[school_id] = score_school(rows, key[school_id]) | {"unpublished": unpublished}
+        stated, unscored = services_key or ({}, {})
+        schools[school_id] = (
+            score_school(rows, key[school_id])
+            | score_services(rows, stated.get(school_id, {}), unscored.get(school_id, set()))
+            | {"unpublished": unpublished}
+        )
 
     await asyncio.gather(*(one(saved) for saved in cases))
     return {"summary": summarize(schools), "schools": dict(sorted(schools.items())), "errors": errors}
@@ -293,6 +383,21 @@ def check(summary: dict[str, Any], baseline: dict[str, Any]) -> list[str]:
         failures.append(f"wrong {summary['wrong_rate']:.0%} against {baseline['wrong_rate']:.0%} in the baseline")
     if summary["found_rate"] < baseline["found_rate"] - MAX_FOUND_DROP:
         failures.append(f"found {summary['found_rate']:.0%} against {baseline['found_rate']:.0%} in the baseline")
+    # Checked once the baseline has them (it was written before they were scored).
+    if "services_wrong_rate" in baseline and (
+        summary["services_wrong_rate"] > baseline["services_wrong_rate"] + MAX_SERVICES_WRONG_RISE
+    ):
+        failures.append(
+            f"what tuition includes: wrong {summary['services_wrong_rate']:.0%} against "
+            f"{baseline['services_wrong_rate']:.0%} in the baseline"
+        )
+    if "services_found_rate" in baseline and (
+        summary["services_found_rate"] < baseline["services_found_rate"] - MAX_SERVICES_FOUND_DROP
+    ):
+        failures.append(
+            f"what tuition includes: found {summary['services_found_rate']:.0%} against "
+            f"{baseline['services_found_rate']:.0%} in the baseline"
+        )
     return failures
 
 
@@ -324,6 +429,7 @@ def main() -> int:
     key = load_key()
     if args.rescore:
         return rescore(json.loads(args.rescore.read_text(encoding="utf-8")), key)
+    services_key = load_services_key()
     cases = [
         json.loads(path.read_text(encoding="utf-8"))
         for path in sorted(PAGES_DIR.glob("*.json"))
@@ -343,13 +449,25 @@ def main() -> int:
     spend = Spend(args.max_usd)
 
     async def all_trials() -> list[dict[str, Any]]:  # one event loop: the provider's client is shared
-        return [await run_trial(cases, key, args.workers, spend) for _ in range(args.trials)]
+        return [await run_trial(cases, key, args.workers, spend, services_key) for _ in range(args.trials)]
 
     trials = asyncio.run(all_trials())
     rates = {
         name: round(sum(t["summary"][name] for t in trials) / len(trials), 4)
         for name in ("wrong_rate", "found_rate", "main_price_rate")
     }
+    # What tuition includes is pooled over the trials: a trial with no claims has no wrong rate,
+    # and its 0 would pull a plain mean down.
+    pooled = {
+        name: sum(t["summary"][name] for t in trials)
+        for name in ("service_claims", "services_wrong", "services_right", "services_stated")
+    }
+    rates["services_wrong_rate"] = (
+        round(pooled["services_wrong"] / pooled["service_claims"], 4) if pooled["service_claims"] else 0.0
+    )
+    rates["services_found_rate"] = (
+        round(pooled["services_right"] / pooled["services_stated"], 4) if pooled["services_stated"] else 0.0
+    )
     settings = get_settings()
     report = {
         "model": get_model("pricing"),
@@ -372,11 +490,17 @@ def main() -> int:
             f"({s['found_rate']:.0%}), main price {s['price_shown']}/{s['price_schools']} schools "
             f"({s['main_price_rate']:.0%}), errors {len(trial['errors'])}"
         )
+        print(
+            f"    what tuition includes: claims {s['service_claims']}, wrong {s['services_wrong']} "
+            f"({s['services_wrong_rate']:.0%}), found {s['services_right']}/{s['services_stated']} "
+            f"({s['services_found_rate']:.0%})"
+        )
         for school_id, error in trial["errors"].items():
             print(f"    {school_id}: {error}")
     print(
         f"Average: wrong {rates['wrong_rate']:.0%}, found {rates['found_rate']:.0%}, "
-        f"main price {rates['main_price_rate']:.0%}"
+        f"main price {rates['main_price_rate']:.0%}; what tuition includes: wrong "
+        f"{rates['services_wrong_rate']:.0%}, found {rates['services_found_rate']:.0%}"
     )
     found_by_school = ", ".join(
         f"{school_id} {len(school['found'])}/{school['site_fees']}"
@@ -394,6 +518,9 @@ def main() -> int:
         print(
             f"  wrong at {school_id}: {row['category']} {row['amount']} {row['currency']} {row['period']} ({row['reason']})"
         )
+    for school_id, school in trials[-1]["schools"].items():
+        for claim in school.get("services_wrong", []):
+            print(f"  wrong at {school_id}: {claim}")
     if args.out:
         args.out.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     if any(trial["errors"] for trial in trials):

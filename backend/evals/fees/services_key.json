@@ -1,0 +1,180 @@
+{
+ "about": "What each keyed school's fee pages (the saved pages the reader sees, the ones with prices) say its tuition includes (true) or leaves out (false), judged by hand on 2026-11-30 (a first pass that searched for single lines missed the 'Таксата включва:' headings with a list below; the CI eval's claims showed them, and each was checked on the page) from evals/fees/pages. A school or service not listed is not stated: the reader should say nothing. 'unscored' lists statements too vague to call either way; the scorer ignores what the reader says about them. Scored per school, not per fee: a statement for one stage (568's grades I-VII) is matched by a claim on any of the school's tuition rows, so a claim spread to another stage there is not caught.",
+ "schools": {
+  "151": {
+   "materials": {
+    "included": true,
+    "evidence": "The tuition fees include instruction, all textbooks, insurance, ..."
+   }
+  },
+  "155": {
+   "food": {
+    "included": true,
+    "evidence": "Таксата включва : / * Храна – меню от здравословна и питателна храна ..."
+   },
+   "materials": {
+    "included": true,
+    "evidence": "Таксата включва : / * Учебни помагала и тетрадки, утвърдени от МОН"
+   }
+  },
+  "158": {
+   "food": {
+    "included": true,
+    "evidence": "Чл. 15. ... месечна такса ... която включва: такса за обучение, грижа, храна"
+   }
+  },
+  "199": {
+   "food": {
+    "included": true,
+    "evidence": "Включени в цената са три здравословни хранения на ден."
+   }
+  },
+  "330": {
+   "materials": {
+    "included": true,
+    "evidence": "Таксата включва: / * Учебници и учебни тетрадки, работни листа и консумативи;"
+   }
+  },
+  "520": {
+   "food": {
+    "included": false,
+    "evidence": "Храна – заплаща се отделно на 4 вноски"
+   },
+   "extended_day": {
+    "included": true,
+    "evidence": "*таксата включва обучение до 17:30 ч., без допълнителни такси за удължен ден"
+   }
+  },
+  "526": {
+   "food": {
+    "included": true,
+    "evidence": "Включени са: / * Топла храна, приготвена на място - две закуски и обяд"
+   },
+   "materials": {
+    "included": true,
+    "evidence": "Включени са: / * Учебници"
+   }
+  },
+  "528": {
+   "materials": {
+    "included": true,
+    "evidence": "Таксата включва / Учебни тетрадки, канцеларски материали"
+   }
+  },
+  "552": {
+   "food": {
+    "included": true,
+    "evidence": "Включени са: / * Топла храна, приготвена на място - две закуски и обяд"
+   },
+   "materials": {
+    "included": true,
+    "evidence": "Включени са: / * Учебници"
+   }
+  },
+  "556": {
+   "food": {
+    "included": false,
+    "evidence": "Meal plans are not included in the tuition fees but are available for an additional charge."
+   }
+  },
+  "564": {
+   "materials": {
+    "included": true,
+    "evidence": "Годишната такса обучение ... включва: / ⦿ Учебници, учебни помагала"
+   },
+   "food": {
+    "included": false,
+    "evidence": "Годишната такса обучение ... не включва: / ⦿ Храна"
+   }
+  },
+  "568": {
+   "food": {
+    "included": true,
+    "evidence": "Годишната такса за целодневно обучение (I - VIІ клас) включва ... ежедневно двукратно хранене"
+   },
+   "materials": {
+    "included": true,
+    "evidence": "... включва ... всички учебни материали, учебници, тетрадки и др."
+   },
+   "transport": {
+    "included": false,
+    "evidence": "Транспортът на учениците се осъществява от лицензирана транспортна фирма срещу допълнително заплащане."
+   }
+  },
+  "574": {
+   "food": {
+    "included": false,
+    "evidence": "Храната се заплаща отделно на брой присъствени дни."
+   }
+  },
+  "588": {
+   "food": {
+    "included": true,
+    "evidence": "Целодневно за деца от 3 до 6 години с включена храна и занимания"
+   }
+  },
+  "593": {
+   "food": {
+    "included": true,
+    "evidence": "The tuition fee covers all educational resources, food and water."
+   },
+   "materials": {
+    "included": true,
+    "evidence": "The tuition fee covers all educational resources, food and water."
+   },
+   "transport": {
+    "included": false,
+    "evidence": "Additional expense: transport."
+   }
+  },
+  "596": {
+   "food": {
+    "included": false,
+    "evidence": "Fees do not include school meals, transportation, uniforms, or optional extracurricular programmes unless otherwise specified."
+   },
+   "transport": {
+    "included": false,
+    "evidence": "Fees do not include school meals, transportation, uniforms, ..."
+   }
+  },
+  "606": {
+   "materials": {
+    "included": false,
+    "evidence": "Допълнително се заплащат: / такса учебници – €300"
+   },
+   "food": {
+    "included": false,
+    "evidence": "Допълнително се заплащат: / осигуряване на храна – по желание"
+   },
+   "transport": {
+    "included": false,
+    "evidence": "Допълнително се заплащат: / организиран транспорт – при възможност"
+   }
+  },
+  "609": {
+   "materials": {
+    "included": false,
+    "evidence": "ТАКСАТА НЕ ВКЛЮЧВА / * Комплекти учебници, Храна, Транспорт, Мероприятия."
+   },
+   "food": {
+    "included": false,
+    "evidence": "ТАКСАТА НЕ ВКЛЮЧВА / * Комплекти учебници, Храна, Транспорт, Мероприятия."
+   },
+   "transport": {
+    "included": false,
+    "evidence": "ТАКСАТА НЕ ВКЛЮЧВА / * Комплекти учебници, Храна, Транспорт, Мероприятия."
+   }
+  },
+  "625": {
+   "food": {
+    "included": true,
+    "evidence": "В цените ни са включени: / * Четирикратно хранене"
+   },
+   "materials": {
+    "included": true,
+    "evidence": "В цените ни са включени: / * Познавателни книжки и помощни материали"
+   }
+  }
+ },
+ "unscored": {}
+}

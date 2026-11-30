@@ -33,4 +33,13 @@ The report also gives a main-price rate: of the schools whose key lists tuition,
 the read found at least one tuition fee (does a parent see the price at all). `--rescore <report>`
 works it out for a report saved before it existed, with no model calls.
 
+What tuition includes (food, materials, transport, extended day: included or left out) is
+scored apart against `services_key.json`, a hand key of what the saved pages say, with each
+statement's line (2026-11-30). A claim the key does not make, either way, is wrong: the
+yearly cost table would call food included where the page never says so. Its baseline
+(`services_wrong_rate`, `services_found_rate`) is pooled from the 3 trials of PR #566's CI run
+(no wrong claim; 58 % of the 34 statements found); `--write-baseline` rewrites it with the rest.
+Refresh the key with the pages. Search a page for its "Таксата включва:" headings, not only
+single lines: the first pass of this key missed the lists under them.
+
 Not covered: the finder (needs live sites), the re-read (needs stored rows), the keep rules.

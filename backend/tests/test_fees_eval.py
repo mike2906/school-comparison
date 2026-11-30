@@ -108,6 +108,66 @@ def test_check_against_baseline():
     assert len(fees_eval.check({"wrong_rate": 0.20, "found_rate": 0.50}, baseline)) == 2
 
 
+def _tuition(includes=(), excludes=(), category="tuition"):
+    row = _row(category, 7300)
+    row.pricing_context |= {"includes": list(includes), "excludes": list(excludes)}
+    return row
+
+
+def test_services_scored_against_key():
+    stated = {"food": True, "transport": False}
+    rows = [
+        _tuition(includes=["food"]),
+        _tuition(includes=["food", "materials"]),  # materials: the page never says so
+        _tuition(excludes=["food"]),  # the other way
+        _tuition(includes=["transport"], category="transport"),  # not tuition: no claim
+    ]
+    scored = fees_eval.score_services(rows, stated)
+    assert scored["service_claims"] == 3  # food both ways, materials; repeats count once
+    assert scored["services_right"] == []  # food claimed both ways
+    assert scored["services_wrong"] == ["food left out, key the other way", "materials included, key not stated"]
+    assert scored["services_stated"] == 2
+
+
+def test_services_unscored_and_silent_school():
+    """An unscored service (none in the key today) is ignored; a school the key has nothing on
+    gets no claims from a reader that says nothing."""
+    assert fees_eval.score_services([_tuition(includes=["food"])], {}, {"food"})["service_claims"] == 0
+    both = fees_eval.score_services([_tuition(includes=["food"]), _tuition(excludes=["food"])], {"food": True})
+    assert both["services_right"] == [] and both["services_wrong"] == ["food left out, key the other way"]
+    silent = fees_eval.score_services([_tuition()], {})
+    assert silent["service_claims"] == 0 and silent["services_wrong"] == []
+
+
+def test_services_rates_and_baseline_check():
+    schools = {
+        1: {"rows": [], "found": [], "site_fees": 0, "has_tuition": False, "tuition_shown": False}
+        | fees_eval.score_services([_tuition(includes=["food", "materials"])], {"food": True, "transport": False})
+    }
+    summary = fees_eval.summarize(schools)
+    assert summary["services_wrong_rate"] == 0.5 and summary["services_found_rate"] == 0.5
+    baseline = {"wrong_rate": 0.10, "found_rate": 0.0, "services_wrong_rate": 0.10, "services_found_rate": 0.80}
+    rates = {"wrong_rate": 0.10, "found_rate": 0.0}
+    assert fees_eval.check(rates | {"services_wrong_rate": 0.20, "services_found_rate": 0.66}, baseline) == []
+    assert len(fees_eval.check(rates | {"services_wrong_rate": 0.30, "services_found_rate": 0.50}, baseline)) == 2
+    # A baseline written before services were scored does not check them.
+    assert fees_eval.check(rates | {"services_wrong_rate": 1.0, "services_found_rate": 0.0}, rates) == []
+
+
+def test_services_key_names_known_services_on_saved_pages():
+    stated, unscored = fees_eval.load_services_key()
+    pages = {int(path.stem) for path in fees_eval.PAGES_DIR.glob("*.json")}
+    assert set(stated) <= pages and set(unscored) <= pages
+    assert set(stated) | set(unscored) <= set(fees_eval.load_key())  # only keyed schools are read
+    assert {service for services in stated.values() for service in services} <= {
+        "food",
+        "materials",
+        "transport",
+        "extended_day",
+    }
+    assert stated[596] == {"food": False, "transport": False}
+
+
 def test_key_loads_every_set():
     key = fees_eval.load_key()
     assert 541 not in key  # blocked
