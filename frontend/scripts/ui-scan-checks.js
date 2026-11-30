@@ -128,7 +128,11 @@ export function findWrongLanguage(texts, lang, foreignStrings, otherLanguageText
  * languages. A programme called "Cambridge" on the Bulgarian page too is its name, not our
  * label in the wrong language; English left untranslated in `bg` alone is still flagged.
  */
-export function schoolTexts(schoolPayload) {
+export function schoolTexts(...schools) {
+  return new Set(schools.flatMap(school => [...oneSchoolTexts(school)]))
+}
+
+function oneSchoolTexts(schoolPayload) {
   const strings = node => {
     const out = new Set()
     const walk = value => {
@@ -142,8 +146,8 @@ export function schoolTexts(schoolPayload) {
   return new Set([...strings(schoolPayload?.attributes_i18n?.bg)].filter(text => en.has(text)))
 }
 
-export function textFindings(texts, { lang, index, schoolPayload, otherLanguageTexts }) {
-  const ownTexts = schoolTexts(schoolPayload)
+export function textFindings(texts, { lang, index, schoolPayload, loadedSchools = [], otherLanguageTexts }) {
+  const ownTexts = schoolTexts(schoolPayload, ...loadedSchools)
   return [
     ...findRawKeys(texts, index.namespaces),
     ...findJunk(texts),

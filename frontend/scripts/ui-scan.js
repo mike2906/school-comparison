@@ -146,6 +146,8 @@ async function scanPage(context, page, index) {
   const tab = await context.newPage()
   const findings = []
   let schoolPayload = null
+  // Every school the page loaded (a compare page loads three), for the names in their data.
+  const loadedSchools = []
   tab.on('console', message => {
     // A failed load is reported once, with its URL, as request-failed.
     if (message.type() === 'error' && !message.text().startsWith('Failed to load resource')) findings.push({ check: 'console-error', text: message.text().slice(0, 300) })
@@ -161,6 +163,10 @@ async function scanPage(context, page, index) {
     // The API's answer, not the page's own HTML at the same path.
     if (page.schoolId && response.ok() && response.url().startsWith(`${API}/schools/${page.schoolId}`)) {
       schoolPayload = await response.json().catch(() => schoolPayload)
+    }
+    if (response.ok() && /^\/(schools\/\d+|compare)(\?|$)/.test(response.url().slice(API.length)) && response.url().startsWith(API)) {
+      const body = await response.json().catch(() => null)
+      loadedSchools.push(...[body].flat().filter(school => school && typeof school === 'object'))
     }
   })
 
@@ -178,7 +184,7 @@ async function scanPage(context, page, index) {
   const result = await tab.evaluate(inspectPage)
   collapseRequestFailures(findings)
   findings.push(...textFindings([...new Set(result.texts)], {
-    lang: page.lang, index, schoolPayload, otherLanguageTexts: new Set(result.otherLanguageTexts),
+    lang: page.lang, index, schoolPayload, loadedSchools, otherLanguageTexts: new Set(result.otherLanguageTexts),
   }))
   for (const item of result.overflow) {
     findings.push({ check: 'text-overflow', text: `${item.text} (${item.by}px past ${item.where})` })
