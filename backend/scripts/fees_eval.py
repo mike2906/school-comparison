@@ -43,6 +43,7 @@ import asyncio
 import datetime
 import json
 import sys
+from collections.abc import Set as AbstractSet
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -116,7 +117,9 @@ def load_services_key() -> tuple[dict[int, dict[str, bool]], dict[int, set[str]]
     return stated, unscored
 
 
-def score_services(rows: list[Any], stated: dict[str, bool], unscored: set[str] = frozenset()) -> dict[str, Any]:
+def score_services(
+    rows: list[Any], stated: dict[str, bool], unscored: AbstractSet[str] = frozenset()
+) -> dict[str, Any]:
     """The reader's claims about what one school's tuition includes, against the key."""
     claims: set[tuple[str, bool]] = set()
     for row in rows:
@@ -126,7 +129,9 @@ def score_services(rows: list[Any], stated: dict[str, bool], unscored: set[str] 
         claims |= {(service, True) for service in context.get("includes") or []}
         claims |= {(service, False) for service in context.get("excludes") or []}
     claims = {claim for claim in claims if claim[0] not in unscored}
-    right = sorted(service for service, included in claims if stated.get(service) is included)
+    # A service claimed both ways is a contradiction on the page we show: never right.
+    both = {service for service, included in claims if (service, not included) in claims}
+    right = sorted(service for service, included in claims if stated.get(service) is included and service not in both)
     wrong = sorted(
         f"{service} {'included' if included else 'left out'}, key "
         + ("not stated" if service not in stated else "the other way")
@@ -340,7 +345,7 @@ async def run_trial(
     key: dict[int, list],
     workers: int,
     spend: Spend,
-    services_key: tuple[dict[int, dict[str, bool]], dict[int, set[str]]] = ({}, {}),
+    services_key: tuple[dict[int, dict[str, bool]], dict[int, set[str]]] | None = None,
 ) -> dict[str, Any]:
     gate = asyncio.Semaphore(workers)
     schools: dict[int, dict[str, Any]] = {}
@@ -359,7 +364,7 @@ async def run_trial(
             except Exception as exc:  # one failed read is that school's, not the run's
                 errors[school_id] = f"{type(exc).__name__}: {str(exc)[:200]}"
                 return
-        stated, unscored = services_key
+        stated, unscored = services_key or ({}, {})
         schools[school_id] = (
             score_school(rows, key[school_id])
             | score_services(rows, stated.get(school_id, {}), unscored.get(school_id, set()))
@@ -421,9 +426,9 @@ def main() -> int:
     args = parser.parse_args()
 
     key = load_key()
-    services_key = load_services_key()
     if args.rescore:
         return rescore(json.loads(args.rescore.read_text(encoding="utf-8")), key)
+    services_key = load_services_key()
     cases = [
         json.loads(path.read_text(encoding="utf-8"))
         for path in sorted(PAGES_DIR.glob("*.json"))
@@ -448,8 +453,20 @@ def main() -> int:
     trials = asyncio.run(all_trials())
     rates = {
         name: round(sum(t["summary"][name] for t in trials) / len(trials), 4)
-        for name in ("wrong_rate", "found_rate", "main_price_rate", "services_wrong_rate", "services_found_rate")
+        for name in ("wrong_rate", "found_rate", "main_price_rate")
     }
+    # What tuition includes is pooled over the trials: a trial with no claims has no wrong rate,
+    # and its 0 would pull a plain mean down.
+    pooled = {
+        name: sum(t["summary"][name] for t in trials)
+        for name in ("service_claims", "services_wrong", "services_right", "services_stated")
+    }
+    rates["services_wrong_rate"] = (
+        round(pooled["services_wrong"] / pooled["service_claims"], 4) if pooled["service_claims"] else 0.0
+    )
+    rates["services_found_rate"] = (
+        round(pooled["services_right"] / pooled["services_stated"], 4) if pooled["services_stated"] else 0.0
+    )
     settings = get_settings()
     report = {
         "model": get_model("pricing"),
