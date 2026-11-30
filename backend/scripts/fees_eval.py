@@ -84,10 +84,11 @@ READ_TIMEOUT_SECONDS = 240  # as the stage's read
 # deviations of that difference: the check catches a large regression, not a small one.
 MAX_WRONG_RISE = 0.06
 MAX_FOUND_DROP = 0.09
-# What tuition includes rests on about 15 key statements and as many claims a trial, so one
-# claim moves a rate 6-7 points: these margins catch the reader losing or inventing several.
+# What tuition includes rests on 34 key statements and about 20 claims a trial, pooled over the
+# trials: one trial found 53 to 68 % of them (PR #566's run, 0 wrong claims in 3 trials), so
+# these margins catch the reader losing or inventing several, not one.
 MAX_SERVICES_WRONG_RISE = 0.15
-MAX_SERVICES_FOUND_DROP = 0.20
+MAX_SERVICES_FOUND_DROP = 0.15
 
 
 def load_key() -> dict[int, list[dict[str, Any]]]:

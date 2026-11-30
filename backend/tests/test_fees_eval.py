@@ -130,6 +130,8 @@ def test_services_scored_against_key():
 
 
 def test_services_unscored_and_silent_school():
+    """An unscored service (none in the key today) is ignored; a school the key has nothing on
+    gets no claims from a reader that says nothing."""
     assert fees_eval.score_services([_tuition(includes=["food"])], {}, {"food"})["service_claims"] == 0
     both = fees_eval.score_services([_tuition(includes=["food"]), _tuition(excludes=["food"])], {"food": True})
     assert both["services_right"] == [] and both["services_wrong"] == ["food left out, key the other way"]
@@ -146,7 +148,7 @@ def test_services_rates_and_baseline_check():
     assert summary["services_wrong_rate"] == 0.5 and summary["services_found_rate"] == 0.5
     baseline = {"wrong_rate": 0.10, "found_rate": 0.0, "services_wrong_rate": 0.10, "services_found_rate": 0.80}
     rates = {"wrong_rate": 0.10, "found_rate": 0.0}
-    assert fees_eval.check(rates | {"services_wrong_rate": 0.20, "services_found_rate": 0.70}, baseline) == []
+    assert fees_eval.check(rates | {"services_wrong_rate": 0.20, "services_found_rate": 0.66}, baseline) == []
     assert len(fees_eval.check(rates | {"services_wrong_rate": 0.30, "services_found_rate": 0.50}, baseline)) == 2
     # A baseline written before services were scored does not check them.
     assert fees_eval.check(rates | {"services_wrong_rate": 1.0, "services_found_rate": 0.0}, rates) == []
