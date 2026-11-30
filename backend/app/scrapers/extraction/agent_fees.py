@@ -361,6 +361,73 @@ def _names_period(period: PricePeriod, evidence: str, amounts: list[Decimal], ca
     )
 
 
+# A price for one item, not for a stretch of time: "2,30 euro per juice" (555's fresh juice,
+# in a paragraph whose food fee is "paid in one (annual) or two instalments"). Not a person:
+# "€ 500 per child per year" is yearly.
+_PER_ITEM_RE = re.compile(
+    r"^\s*(?:€|eur(?:os?)?\b|евро|лв\.?|лева|bgn)?\s*"
+    r"(?:per\s+(?:a\s+|one\s+)?(?!(?:child|children|student|pupil|person|kid|family)\b)|(?:на|за)\s+(?=брой|бр\.|порция|чаша))"
+    r"(?P<unit>[^\W\d_]+)"
+)
+_CLAUSE_END_RE = re.compile(r"[;|]|\.(?:\s|$)")
+
+
+def _priced_per_item(evidence: str, amounts: list[Decimal]) -> bool:
+    """The amount's own words price one item ("per juice", "за брой"), and the rest of
+    that clause names no period."""
+    wanted = set(amounts)
+    for line in evidence.casefold().splitlines():
+        for _, end, values in number_spans(line):
+            match = _PER_ITEM_RE.match(line[end:]) if values & wanted else None
+            if match is None:
+                continue
+            rest = line[end:]
+            stop = _CLAUSE_END_RE.search(rest, match.end())
+            clause = rest[: stop.start() if stop else len(rest)]
+            if not any(re.search(words, clause) for words in _PERIOD_WORDS.values()):
+                return True
+    return False
+
+
+_CURRENCY_RE = re.compile(r"€|\beur(?:o|os)?\b|евро|\bлв\b\.?|лева|\bbgn\b", re.IGNORECASE)
+
+
+def _bare_amount_priced_elsewhere(fee: AgentFee, own_lines: list[str], page_text: str) -> bool:
+    """The fee's amount stands with no currency, and another line of the page prices the same
+    service, for the same period, with a currency and another amount: 514's "кетъринг в
+    детската градина: 1 /ден" under "Таксата за кетъринг на ден е 6,20 евро". The bare
+    number is the slip, not a second price."""
+    words = _SERVICE_WORDS.get(fee.category.value)
+    if words is None or fee.period is None or any(_CURRENCY_RE.search(line) for line in own_lines):
+        return False
+    amounts = set(fee_amounts(fee))
+    for line in page_text.splitlines():
+        if (
+            words.search(line)
+            and _CURRENCY_RE.search(line)
+            and re.search(_PERIOD_WORDS.get(fee.period, r"(?!)"), line.casefold())
+            and page_numbers(line) - amounts
+            and not page_numbers(line) & amounts
+        ):
+            return True
+    return False
+
+
+def _borrowed_plan_name(fee: AgentFee, evidence: str, page_text: str) -> bool:
+    """The plan name is not in the fee's own evidence but labels another amount on the page:
+    the reader gave this fee another fee's name (514's 6,20 catering got the name of the
+    "кетъринг в детската градина: 1 /ден" line), and the price check then withholds it as a
+    label separated from its amount. A name from a table heading above the row is kept."""
+    name = _normalized(_EMPHASIS_RE.sub(" ", fee.plan_name or ""))
+    if not name or name in _normalized(evidence):
+        return False
+    amounts = set(fee_amounts(fee))
+    return any(
+        name in line and page_numbers(line) - amounts and not page_numbers(line) & amounts
+        for line in (_normalized(_EMPHASIS_RE.sub(" ", text)) for text in page_text.splitlines())
+    )
+
+
 # A page titled for one period of tuition: 596's PDFs open with "ANNUAL TUITION FEES 2026-2027",
 # and a read that quoted a row without that title lost the period of every tuition in them.
 _TITLE_LINES = 5
@@ -513,6 +580,9 @@ def check_fee(fee: AgentFee, page_text: str) -> CheckedFee:
     if period is PricePeriod.ONE_TIME and fee.category is not PriceCategory.REGISTRATION:
         checks.append(f"one_time cleared: not valid for {fee.category.value}")
         period = None
+    if period is not None and _priced_per_item(evidence, fee_amounts(fee)):
+        checks.append(f"period {period.value} cleared: the amount is priced per item")
+        period = None
     if period is not None and fee.amount is not None and _is_first_instalment(evidence, fee_amounts(fee)[0]):
         checks.append(f"period {period.value} cleared: first instalment of '1 x A + N x B'")
         period = None
@@ -525,10 +595,17 @@ def check_fee(fee: AgentFee, page_text: str) -> CheckedFee:
         if not _range_is_joined(evidence, min(amounts), max(amounts)):
             held.append("held: range ends are not joined by a range marker in the evidence")
 
+    if _bare_amount_priced_elsewhere(fee, own_lines, page_text):
+        held.append("held: the amount has no currency and the page prices the same thing with one")
+    names = {}
+    if _borrowed_plan_name(fee, evidence, page_text):
+        checks.append(f"plan_name cleared: '{fee.plan_name}' is not in the fee's own evidence")
+        names = {"plan_name": None, "plan_name_en": None}
+
     options, option_checks = _checked_options(fee, "\n".join(lines))
     services, service_checks = _checked_services(fee, page_text)
     confidence = HELD_CONFIDENCE if held else PUBLISH_CONFIDENCE
-    update = {"period": period, "payment_options": options, "services": services}
+    update = {"period": period, "payment_options": options, "services": services, **names}
     return CheckedFee(fee.model_copy(update=update), confidence, True, checks + option_checks + service_checks + held)
 
 

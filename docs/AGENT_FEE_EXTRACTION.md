@@ -65,6 +65,15 @@ For one school, with its `website_url`:
      cleared and the fee publishes with a blank period, as a third of today's rows already do.
      one_time is kept only for `registration` (enrolment, exam, deposit); on any other category
      it is cleared, because "еднократно плащане" of a year's tuition is still yearly.
+     A price for one item ("2,30 euro per juice", "за брой") has no period unless its own
+     clause names one (555's juice was stored as yearly, 2026-11-30).
+   - **Slips on the page** (2026-11-30). A food, materials, transport or extended-day amount
+     printed with no currency is held when another line prices the same service for the same
+     period with a currency (514: "кетъринг в детската градина: 1 /ден" under "Таксата за
+     кетъринг на ден е 6,20 евро"). A plan name the reader took from another amount's line,
+     and not from the fee's own evidence, is cleared, so the price check does not withhold
+     the fee as a label set apart from its amount (514's 6,20 had borrowed the "1 /ден"
+     line's name and was withheld).
    - **Payment options.** One fee paid in parts is one fee, not one per instalment. The reader
      gives the price paid in one go as the fee and each way of paying in parts as a payment
      option (`total`, `payments`, `instalment`, `first_payment`, as printed). Code keeps an
