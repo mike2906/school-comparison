@@ -123,3 +123,5 @@ answer the beacon with an empty script so robot visits are not counted
    config manages one zone, so that needs a second small set of resources.
 5. The API token must cover the new zone. Re-verify Search Console and Bing, resubmit the
    sitemap, and update the CARTO key's domain restriction.
+6. Visitor counts: add the `.bg` hostname to the Web Analytics site (or a new site) and
+   change the hostname check and token in `frontend/index.html`.
