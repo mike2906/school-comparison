@@ -2578,3 +2578,66 @@ def test_the_reader_is_told_the_family_not_the_highest_stage():
     assert fees_agent.reader_message(lycee, [PageRead(URL, PAGE_STAGE, True)], ()).startswith(
         "Institution: Виктор Юго (international school)\n"
     )
+
+
+LINE_555_FOOD = (
+    "food fee is calculated and paid separately from the annual tuition fee and is in the amount of 13,90 euro per "
+    "day. The fee is paid in one (annual) or two instalments (prior to the beginning of each term). The parents can "
+    "request the addition of fresh juice once per day with the afternoon snack, the cost is 2,30 euro per juice."
+)
+
+
+def test_a_price_per_item_has_no_period():
+    juice = check_fee(fee(PriceCategory.FOOD, LINE_555_FOOD, amount=Decimal("2.30"), period=PricePeriod.YEARLY), LINE_555_FOOD)
+    assert juice.kept and juice.fee.period is None
+    assert "period yearly cleared: the amount is priced per item" in juice.checks
+    food = check_fee(fee(PriceCategory.FOOD, LINE_555_FOOD, amount=Decimal("13.90"), period=PricePeriod.DAILY), LINE_555_FOOD)
+    assert food.fee.period is PricePeriod.DAILY
+
+
+@pytest.mark.parametrize(
+    ("line", "amount", "period", "kept"),
+    [
+        ("€ 500 per child per year", 500, PricePeriod.YEARLY, True),  # a person, then the period
+        ("Tuition: € 9 000 per year", 9000, PricePeriod.YEARLY, True),
+        ("Учебни тетрадки: 3 евро за брой, годишно", 3, PricePeriod.YEARLY, True),  # the clause names it
+        ("Учебни тетрадки годишно: 3 евро за брой", 3, PricePeriod.YEARLY, False),
+        ("Swimming: € 20 per lesson, booked monthly", 20, PricePeriod.MONTHLY, True),
+    ],
+)
+def test_a_per_item_price_keeps_a_period_its_clause_names(line, amount, period, kept):
+    result = check_fee(fee(PriceCategory.EXTRACURRICULAR, line, amount=amount, period=period), line)
+    assert (result.fee.period is period) is kept
+
+
+PAGE_514 = """### Детска градина & предучилищна група:
+1. плащане в пълен размер: **7130 евро**
+**Таксата за кетъринг на ден е**6,20 евро**
+### Други такси
+### Детска градина & предучилищна група:
+  * кетъринг в детската градина: **1** /ден
+  * еднократен възстановим депозит за нови деца във Валдорфската детска градина: **400****евро**"""
+
+
+def test_a_bare_number_beside_a_priced_service_is_held_and_the_price_keeps_its_own_name():
+    bare = check_fee(
+        fee(PriceCategory.FOOD, "  * кетъринг в детската градина: **1** /ден", amount=Decimal("1"),
+            period=PricePeriod.DAILY, plan_name="кетъринг в детската градина"),
+        PAGE_514,
+    )
+    assert bare.kept and bare.confidence == HELD_CONFIDENCE
+    assert "held: the amount has no currency and the page prices the same thing with one" in bare.checks
+    priced = check_fee(
+        fee(PriceCategory.FOOD, "**Таксата за кетъринг на ден е**6,20 евро**", amount=Decimal("6.20"),
+            period=PricePeriod.DAILY, plan_name="кетъринг в детската градина", label="Таксата за кетъринг на ден"),
+        PAGE_514,
+    )
+    assert priced.kept and priced.confidence == PUBLISH_CONFIDENCE and priced.fee.plan_name is None
+    assert priced.fee.period is PricePeriod.DAILY
+
+
+def test_a_bare_number_alone_and_a_heading_name_are_kept():
+    page = "Целодневна група\nТакса | 450 /месец"
+    alone = check_fee(fee(PriceCategory.TUITION, "Такса | 450 /месец", amount=Decimal("450"),
+                          period=PricePeriod.MONTHLY, plan_name="Целодневна група"), page)
+    assert alone.confidence == PUBLISH_CONFIDENCE and alone.fee.plan_name == "Целодневна група"
