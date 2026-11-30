@@ -103,6 +103,7 @@ For one school, with its `website_url`:
      on the page and naming the service, and drops a service said both ways. Stored as
      `pricing_context.includes` / `excludes` (service keys, published) and
      `services_evidence` (internal); the yearly cost table reads them (`docs/YEARLY_COST.md`).
+     The fees eval scores them against a hand key (`backend/evals/fees/services_key.json`).
    - **Not fees** (2026-10-19): a fine, a late-payment or reminder charge, a duplicate document,
      a transcript or official note, and replacing a lost key or badge are no cost of attending.
      The reader skips them, and code drops one whose evidence or name says so (595's

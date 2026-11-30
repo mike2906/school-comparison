@@ -33,4 +33,11 @@ The report also gives a main-price rate: of the schools whose key lists tuition,
 the read found at least one tuition fee (does a parent see the price at all). `--rescore <report>`
 works it out for a report saved before it existed, with no model calls.
 
+What tuition includes (food, materials, transport, extended day: included or left out) is
+scored apart against `services_key.json`, a hand key of what the saved pages say, with each
+statement's line (2026-11-30). A claim the key does not make, either way, is wrong: the
+yearly cost table would call food included where the page never says so. The check uses it
+once `baseline.json` has `services_wrong_rate` and `services_found_rate`; refresh the key
+with the pages.
+
 Not covered: the finder (needs live sites), the re-read (needs stored rows), the keep rules.
