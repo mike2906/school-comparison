@@ -2,8 +2,8 @@
  "meta": {
   "source": "kg.sofia.bg",
   "source_url": "https://kg.sofia.bg/spots",
-  "retrieved_at": "2026-11-30T15:50:51+00:00",
-  "as_of": "2026-11-30",
+  "retrieved_at": "2026-12-01T22:56:31+00:00",
+  "as_of": "2026-12-02",
   "school_years": [
    "2026/2027",
    "2027/2028"
@@ -4069,8 +4069,8 @@
      "queues": {
       "general": {
        "capacity": 24,
-       "enrolled": 19,
-       "free": 4,
+       "enrolled": 18,
+       "free": 5,
        "ranked_not_enrolled": 1
       },
       "sop": {
@@ -4750,8 +4750,8 @@
      "queues": {
       "general": {
        "capacity": 51,
-       "enrolled": 46,
-       "free": 5,
+       "enrolled": 45,
+       "free": 6,
        "ranked_not_enrolled": 0
       },
       "sop": {
@@ -7249,8 +7249,8 @@
      "queues": {
       "general": {
        "capacity": 25,
-       "enrolled": 18,
-       "free": 7,
+       "enrolled": 17,
+       "free": 8,
        "ranked_not_enrolled": 0
       },
       "chronic": {
@@ -7613,8 +7613,8 @@
      "queues": {
       "general": {
        "capacity": 51,
-       "enrolled": 50,
-       "free": 1,
+       "enrolled": 49,
+       "free": 2,
        "ranked_not_enrolled": 0
       },
       "chronic": {
@@ -8451,9 +8451,9 @@
      "queues": {
       "general": {
        "capacity": 22,
-       "enrolled": 2,
+       "enrolled": 4,
        "free": 0,
-       "ranked_not_enrolled": 20
+       "ranked_not_enrolled": 18
       },
       "chronic": {
        "capacity": 2,
@@ -8474,9 +8474,9 @@
      "queues": {
       "general": {
        "capacity": 40,
-       "enrolled": 34,
+       "enrolled": 35,
        "free": 0,
-       "ranked_not_enrolled": 6
+       "ranked_not_enrolled": 5
       }
      }
     },
@@ -8525,9 +8525,9 @@
      "queues": {
       "general": {
        "capacity": 50,
-       "enrolled": 49,
+       "enrolled": 50,
        "free": 0,
-       "ranked_not_enrolled": 1
+       "ranked_not_enrolled": 0
       },
       "chronic": {
        "capacity": 1,
@@ -9667,9 +9667,9 @@
      "queues": {
       "general": {
        "capacity": 44,
-       "enrolled": 42,
+       "enrolled": 43,
        "free": 1,
-       "ranked_not_enrolled": 1
+       "ranked_not_enrolled": 0
       }
      }
     },
@@ -11279,9 +11279,9 @@
      "queues": {
       "general": {
        "capacity": 52,
-       "enrolled": 51,
+       "enrolled": 52,
        "free": 0,
-       "ranked_not_enrolled": 1
+       "ranked_not_enrolled": 0
       },
       "chronic": {
        "capacity": 1,
@@ -13110,8 +13110,8 @@
       "general": {
        "capacity": 25,
        "enrolled": 24,
-       "free": 0,
-       "ranked_not_enrolled": 1
+       "free": 1,
+       "ranked_not_enrolled": 0
       },
       "chronic": {
        "capacity": 1,
@@ -13161,8 +13161,8 @@
      "queues": {
       "general": {
        "capacity": 25,
-       "enrolled": 24,
-       "free": 0,
+       "enrolled": 23,
+       "free": 1,
        "ranked_not_enrolled": 1
       },
       "chronic": {
@@ -13190,9 +13190,9 @@
      "queues": {
       "general": {
        "capacity": 49,
-       "enrolled": 43,
+       "enrolled": 44,
        "free": 5,
-       "ranked_not_enrolled": 1
+       "ranked_not_enrolled": 0
       },
       "chronic": {
        "capacity": 2,
@@ -13516,8 +13516,8 @@
      "queues": {
       "general": {
        "capacity": 54,
-       "enrolled": 53,
-       "free": 1,
+       "enrolled": 52,
+       "free": 2,
        "ranked_not_enrolled": 0
       }
      }
@@ -14166,9 +14166,9 @@
      "queues": {
       "general": {
        "capacity": 31,
-       "enrolled": 29,
+       "enrolled": 30,
        "free": 0,
-       "ranked_not_enrolled": 2
+       "ranked_not_enrolled": 1
       },
       "chronic": {
        "capacity": 1,
@@ -14407,8 +14407,8 @@
       "general": {
        "capacity": 25,
        "enrolled": 24,
-       "free": 0,
-       "ranked_not_enrolled": 1
+       "free": 1,
+       "ranked_not_enrolled": 0
       },
       "chronic": {
        "capacity": 1,
@@ -14523,8 +14523,8 @@
      "queues": {
       "general": {
        "capacity": 52,
-       "enrolled": 52,
-       "free": 0,
+       "enrolled": 51,
+       "free": 1,
        "ranked_not_enrolled": 0
       },
       "chronic": {
@@ -17122,9 +17122,9 @@
      "queues": {
       "general": {
        "capacity": 20,
-       "enrolled": 2,
+       "enrolled": 3,
        "free": 7,
-       "ranked_not_enrolled": 11
+       "ranked_not_enrolled": 10
       },
       "chronic": {
        "capacity": 2,
@@ -17747,14 +17747,20 @@
      "groups": 2.0,
      "queues": {
       "general": {
-       "capacity": 52,
-       "enrolled": 52,
+       "capacity": 51,
+       "enrolled": 51,
        "free": 0,
        "ranked_not_enrolled": 0
       },
       "chronic": {
        "capacity": 1,
        "enrolled": 1,
+       "free": 0,
+       "ranked_not_enrolled": 0
+      },
+      "sop": {
+       "capacity": 1,
+       "enrolled": 2,
        "free": 0,
        "ranked_not_enrolled": 0
       }
@@ -17770,8 +17776,8 @@
      "groups": 1.0,
      "queues": {
       "general": {
-       "capacity": 44,
-       "enrolled": 40,
+       "capacity": 43,
+       "enrolled": 39,
        "free": 4,
        "ranked_not_enrolled": 0
       },
@@ -17782,8 +17788,8 @@
        "ranked_not_enrolled": 0
       },
       "sop": {
-       "capacity": 3,
-       "enrolled": 3,
+       "capacity": 4,
+       "enrolled": 4,
        "free": 0,
        "ranked_not_enrolled": 0
       }
@@ -18019,8 +18025,8 @@
      "queues": {
       "general": {
        "capacity": 54,
-       "enrolled": 54,
-       "free": 0,
+       "enrolled": 53,
+       "free": 1,
        "ranked_not_enrolled": 0
       }
      }
@@ -19113,8 +19119,8 @@
       "general": {
        "capacity": 27,
        "enrolled": 25,
-       "free": 1,
-       "ranked_not_enrolled": 1
+       "free": 2,
+       "ranked_not_enrolled": 0
       },
       "sop": {
        "capacity": 1,
@@ -21656,6 +21662,23 @@
    "district": "Младост",
    "groups": [
     {
+     "group_id": 9650,
+     "label": "2-ра ясла, родени 2024 г.",
+     "birth_year": 2024,
+     "campaign": "2026/2027",
+     "stage": "nursery",
+     "age_group": "nursery",
+     "groups": 1.0,
+     "queues": {
+      "general": {
+       "capacity": 1,
+       "enrolled": 1,
+       "free": 0,
+       "ranked_not_enrolled": 0
+      }
+     }
+    },
+    {
      "group_id": 9643,
      "label": "1-ва група, родени 2023 г.",
      "birth_year": 2023,
@@ -21666,7 +21689,7 @@
      "queues": {
       "general": {
        "capacity": 24,
-       "enrolled": 24,
+       "enrolled": 25,
        "free": 0,
        "ranked_not_enrolled": 0
       }
@@ -27539,8 +27562,8 @@
      "queues": {
       "general": {
        "capacity": 25,
-       "enrolled": 22,
-       "free": 3,
+       "enrolled": 21,
+       "free": 4,
        "ranked_not_enrolled": 0
       },
       "chronic": {
@@ -27738,8 +27761,8 @@
      "queues": {
       "general": {
        "capacity": 31,
-       "enrolled": 29,
-       "free": 2,
+       "enrolled": 28,
+       "free": 3,
        "ranked_not_enrolled": 0
       },
       "chronic": {
@@ -28482,8 +28505,8 @@
      "queues": {
       "general": {
        "capacity": 11,
-       "enrolled": 11,
-       "free": 0,
+       "enrolled": 10,
+       "free": 1,
        "ranked_not_enrolled": 0
       },
       "sop": {
@@ -28575,14 +28598,14 @@
      "groups": 2.0,
      "queues": {
       "general": {
-       "capacity": 53,
-       "enrolled": 53,
+       "capacity": 51,
+       "enrolled": 51,
        "free": 0,
        "ranked_not_enrolled": 0
       },
       "sop": {
-       "capacity": 1,
-       "enrolled": 0,
+       "capacity": 3,
+       "enrolled": 2,
        "free": 1,
        "ranked_not_enrolled": 0
       }
@@ -30031,8 +30054,8 @@
      "queues": {
       "general": {
        "capacity": 25,
-       "enrolled": 21,
-       "free": 4,
+       "enrolled": 20,
+       "free": 5,
        "ranked_not_enrolled": 0
       },
       "chronic": {
@@ -30439,9 +30462,9 @@
      "queues": {
       "general": {
        "capacity": 20,
-       "enrolled": 18,
+       "enrolled": 19,
        "free": 0,
-       "ranked_not_enrolled": 2
+       "ranked_not_enrolled": 1
       }
      }
     },
@@ -30763,9 +30786,9 @@
      "queues": {
       "general": {
        "capacity": 30,
-       "enrolled": 28,
+       "enrolled": 29,
        "free": 0,
-       "ranked_not_enrolled": 2
+       "ranked_not_enrolled": 1
       }
      }
     },
@@ -31123,9 +31146,9 @@
      "queues": {
       "general": {
        "capacity": 66,
-       "enrolled": 63,
+       "enrolled": 64,
        "free": 0,
-       "ranked_not_enrolled": 3
+       "ranked_not_enrolled": 2
       }
      }
     },
@@ -31330,9 +31353,9 @@
      "queues": {
       "general": {
        "capacity": 29,
-       "enrolled": 28,
+       "enrolled": 29,
        "free": 0,
-       "ranked_not_enrolled": 1
+       "ranked_not_enrolled": 0
       }
      }
     },
@@ -31573,9 +31596,9 @@
      "queues": {
       "general": {
        "capacity": 112,
-       "enrolled": 98,
+       "enrolled": 99,
        "free": 13,
-       "ranked_not_enrolled": 1
+       "ranked_not_enrolled": 0
       }
      }
     }
@@ -32184,31 +32207,14 @@
      "queues": {
       "general": {
        "capacity": 41,
-       "enrolled": 23,
+       "enrolled": 24,
        "free": 0,
-       "ranked_not_enrolled": 18
+       "ranked_not_enrolled": 17
       },
       "chronic": {
        "capacity": 3,
        "enrolled": 1,
        "free": 2,
-       "ranked_not_enrolled": 0
-      }
-     }
-    },
-    {
-     "group_id": 8286,
-     "label": "2-ра ясла, родени 2024 г.",
-     "birth_year": 2024,
-     "campaign": "2026/2027",
-     "stage": "nursery",
-     "age_group": "nursery",
-     "groups": 1.0,
-     "queues": {
-      "general": {
-       "capacity": 22,
-       "enrolled": 22,
-       "free": 0,
        "ranked_not_enrolled": 0
       }
      }
@@ -35095,8 +35101,8 @@
      "queues": {
       "general": {
        "capacity": 14,
-       "enrolled": 12,
-       "free": 2,
+       "enrolled": 11,
+       "free": 3,
        "ranked_not_enrolled": 0
       }
      }
@@ -37287,9 +37293,9 @@
      "queues": {
       "general": {
        "capacity": 24,
-       "enrolled": 21,
+       "enrolled": 22,
        "free": 2,
-       "ranked_not_enrolled": 1
+       "ranked_not_enrolled": 0
       },
       "chronic": {
        "capacity": 1,
@@ -38082,8 +38088,8 @@
      "queues": {
       "general": {
        "capacity": 29,
-       "enrolled": 16,
-       "free": 13,
+       "enrolled": 15,
+       "free": 14,
        "ranked_not_enrolled": 0
       },
       "sop": {
@@ -38269,8 +38275,8 @@
      "queues": {
       "general": {
        "capacity": 71,
-       "enrolled": 64,
-       "free": 7,
+       "enrolled": 63,
+       "free": 8,
        "ranked_not_enrolled": 0
       },
       "sop": {
@@ -39361,9 +39367,9 @@
      "queues": {
       "general": {
        "capacity": 16,
-       "enrolled": 12,
+       "enrolled": 13,
        "free": 3,
-       "ranked_not_enrolled": 1
+       "ranked_not_enrolled": 0
       },
       "sop": {
        "capacity": 1,
@@ -39874,9 +39880,9 @@
      "queues": {
       "general": {
        "capacity": 16,
-       "enrolled": 14,
+       "enrolled": 15,
        "free": 1,
-       "ranked_not_enrolled": 1
+       "ranked_not_enrolled": 0
       },
       "sop": {
        "capacity": 1,
