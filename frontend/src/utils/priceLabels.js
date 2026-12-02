@@ -51,15 +51,19 @@ export function websiteWords(price, field, language) {
   return withoutShouting(price?.pricing_context?.[`${field}_${lang}`]?.trim() || raw)
 }
 
+// Two-letter words that are words, not abbreviations: "ЗА СЕПТЕМВРИ" (555) is "За септември".
+const SHORT_WORDS = new Set(['ЗА', 'НА', 'ОТ', 'ДО', 'ПО', 'OF', 'TO', 'IN', 'ON', 'AT', 'BY', 'OR', 'AN', 'AS'])
+
 /**
  * A heading copied in capitals ("REGISTRATION & APPLICATION FEE", 596's PDF) in sentence
  * case, so it reads like the other fee names. Only text with no lowercase letter and at
  * least two words of three letters or more: "ПУК" or "FOOD" alone stay as written, and
- * so do words of one or two letters ("IB DIPLOMA PROGRAMME" → "IB diploma programme").
+ * so do abbreviations of one or two letters ("IB DIPLOMA PROGRAMME" → "IB diploma
+ * programme"), but not short words such as "ЗА" or "OF" (`SHORT_WORDS`).
  */
 export function withoutShouting(text) {
   if (!text || /\p{Ll}/u.test(text) || (text.match(/\p{Lu}{3,}/gu) || []).length < 2) return text
-  const calm = text.replace(/\p{L}+/gu, word => (word.length <= 2 ? word : word.toLocaleLowerCase('bg')))
+  const calm = text.replace(/\p{L}+/gu, word => (word.length <= 2 && !SHORT_WORDS.has(word) ? word : word.toLocaleLowerCase('bg')))
   return calm.replace(/\p{L}/u, letter => letter.toLocaleUpperCase('bg'))
 }
 

@@ -19,7 +19,7 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 
-import { planNameLabel, withoutShouting } from '../../src/utils/priceLabels.js'
+import { planNameLabel, websiteWords, withoutShouting } from '../../src/utils/priceLabels.js'
 import { sharedPriceSource } from '../../src/utils/priceSources.js'
 import { rowAgeGroupKeys, splitRowsForAgeGroup } from '../../src/utils/priceRows.js'
 import { getAvailableExamTypes, prepareNvoTimelineData } from '../../src/utils/nvo.js'
@@ -261,7 +261,9 @@ describe('a school page', () => {
     const lang = /\p{Script=Cyrillic}/u.test(row.plan_name) ? 'bg' : 'en'
     await open(lang, `/schools/${listed.id}`)
     const section = card(t(lang, 'pricing.title'))
-    await section.getByText(withoutShouting(row.plan_name), { exact: true }).first().waitFor()
+    // As the page writes it: the name's own translation where there is one (555's
+    // "FOR SEPTEMBER-MAY/JUNE" is "September–May/June" in English), calmed down.
+    await section.getByText(websiteWords(row, 'plan_name', lang), { exact: true }).first().waitFor()
     assert.equal(await section.getByText(row.plan_name, { exact: true }).count(), 0, `${listed.id}: "${row.plan_name}" is shown in capitals`)
   })
 

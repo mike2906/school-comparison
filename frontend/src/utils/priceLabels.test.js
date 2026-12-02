@@ -101,6 +101,9 @@ test('a fee name copied in capitals is shown in sentence case', () => {
   assert.equal(withoutShouting('REGISTRATION & APPLICATION FEE'), 'Registration & application fee')
   assert.equal(withoutShouting('ЧЕТВЪРТИ – ШЕСТИ КЛАС'), 'Четвърти – шести клас')
   assert.equal(withoutShouting('IB DIPLOMA PROGRAMME'), 'IB diploma programme')
+  assert.equal(withoutShouting('ЗА СЕПТЕМВРИ-МАЙ/ЮНИ'), 'За септември-май/юни')
+  assert.equal(withoutShouting('FOR SEPTEMBER-MAY/JUNE'), 'For september-may/june')
+  assert.equal(withoutShouting('COST OF LUNCH'), 'Cost of lunch')
   assert.equal(withoutShouting('REGISTRATION FEE'), 'Registration fee')
   // One word alone, or text with any lowercase letter, stays as written.
   assert.equal(withoutShouting('FOOD'), 'FOOD')
