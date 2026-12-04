@@ -2,8 +2,8 @@
  "meta": {
   "source": "kg.sofia.bg",
   "source_url": "https://kg.sofia.bg/spots",
-  "retrieved_at": "2026-12-03T04:05:59+00:00",
-  "as_of": "2026-12-03",
+  "retrieved_at": "2026-12-04T05:28:37+00:00",
+  "as_of": "2026-12-04",
   "school_years": [
    "2026/2027",
    "2027/2028"
@@ -4529,8 +4529,8 @@
      "queues": {
       "general": {
        "capacity": 75,
-       "enrolled": 74,
-       "free": 1,
+       "enrolled": 73,
+       "free": 2,
        "ranked_not_enrolled": 0
       },
       "chronic": {
@@ -4581,8 +4581,8 @@
      "queues": {
       "general": {
        "capacity": 72,
-       "enrolled": 65,
-       "free": 6,
+       "enrolled": 64,
+       "free": 7,
        "ranked_not_enrolled": 1
       },
       "sop": {
@@ -4781,9 +4781,9 @@
      "queues": {
       "general": {
        "capacity": 12,
-       "enrolled": 9,
+       "enrolled": 10,
        "free": 0,
-       "ranked_not_enrolled": 3
+       "ranked_not_enrolled": 2
       }
      }
     },
@@ -5150,8 +5150,8 @@
      "queues": {
       "general": {
        "capacity": 50,
-       "enrolled": 50,
-       "free": 0,
+       "enrolled": 49,
+       "free": 1,
        "ranked_not_enrolled": 0
       },
       "chronic": {
@@ -11167,9 +11167,9 @@
      "queues": {
       "general": {
        "capacity": 51,
-       "enrolled": 50,
+       "enrolled": 51,
        "free": 0,
-       "ranked_not_enrolled": 1
+       "ranked_not_enrolled": 0
       },
       "chronic": {
        "capacity": 1,
@@ -11302,8 +11302,8 @@
      "queues": {
       "general": {
        "capacity": 26,
-       "enrolled": 26,
-       "free": 0,
+       "enrolled": 25,
+       "free": 1,
        "ranked_not_enrolled": 0
       },
       "sop": {
@@ -13080,9 +13080,9 @@
      "queues": {
       "general": {
        "capacity": 11,
-       "enrolled": 10,
+       "enrolled": 11,
        "free": 0,
-       "ranked_not_enrolled": 1
+       "ranked_not_enrolled": 0
       },
       "chronic": {
        "capacity": 1,
@@ -14037,9 +14037,9 @@
      "queues": {
       "general": {
        "capacity": 52,
-       "enrolled": 51,
+       "enrolled": 52,
        "free": 0,
-       "ranked_not_enrolled": 1
+       "ranked_not_enrolled": 0
       },
       "chronic": {
        "capacity": 1,
@@ -14160,8 +14160,8 @@
      "queues": {
       "general": {
        "capacity": 31,
-       "enrolled": 30,
-       "free": 0,
+       "enrolled": 29,
+       "free": 1,
        "ranked_not_enrolled": 1
       },
       "chronic": {
@@ -15578,7 +15578,7 @@
      "queues": {
       "general": {
        "capacity": 51,
-       "enrolled": 51,
+       "enrolled": 52,
        "free": 0,
        "ranked_not_enrolled": 0
       },
@@ -16516,8 +16516,8 @@
      "queues": {
       "general": {
        "capacity": 44,
-       "enrolled": 43,
-       "free": 1,
+       "enrolled": 42,
+       "free": 2,
        "ranked_not_enrolled": 0
       }
      }
@@ -17116,9 +17116,9 @@
      "queues": {
       "general": {
        "capacity": 20,
-       "enrolled": 5,
+       "enrolled": 7,
        "free": 7,
-       "ranked_not_enrolled": 8
+       "ranked_not_enrolled": 6
       },
       "chronic": {
        "capacity": 2,
@@ -17139,9 +17139,9 @@
      "queues": {
       "general": {
        "capacity": 50,
-       "enrolled": 24,
-       "free": 8,
-       "ranked_not_enrolled": 18
+       "enrolled": 25,
+       "free": 9,
+       "ranked_not_enrolled": 16
       },
       "chronic": {
        "capacity": 2,
@@ -18310,9 +18310,9 @@
      "queues": {
       "general": {
        "capacity": 80,
-       "enrolled": 78,
+       "enrolled": 79,
        "free": 1,
-       "ranked_not_enrolled": 1
+       "ranked_not_enrolled": 0
       },
       "sop": {
        "capacity": 1,
@@ -18562,9 +18562,9 @@
      "queues": {
       "general": {
        "capacity": 34,
-       "enrolled": 31,
+       "enrolled": 32,
        "free": 0,
-       "ranked_not_enrolled": 3
+       "ranked_not_enrolled": 2
       }
      }
     },
@@ -18637,9 +18637,9 @@
      "queues": {
       "general": {
        "capacity": 50,
-       "enrolled": 49,
+       "enrolled": 50,
        "free": 0,
-       "ranked_not_enrolled": 1
+       "ranked_not_enrolled": 0
       },
       "chronic": {
        "capacity": 2,
@@ -19618,8 +19618,8 @@
      "queues": {
       "general": {
        "capacity": 52,
-       "enrolled": 52,
-       "free": 0,
+       "enrolled": 51,
+       "free": 1,
        "ranked_not_enrolled": 0
       },
       "chronic": {
@@ -20519,9 +20519,9 @@
      "groups": 2.0,
      "queues": {
       "general": {
-       "capacity": 55,
+       "capacity": 56,
        "enrolled": 54,
-       "free": 1,
+       "free": 2,
        "ranked_not_enrolled": 0
       },
       "chronic": {
@@ -22916,9 +22916,9 @@
      "queues": {
       "general": {
        "capacity": 79,
-       "enrolled": 78,
+       "enrolled": 79,
        "free": 0,
-       "ranked_not_enrolled": 1
+       "ranked_not_enrolled": 0
       },
       "chronic": {
        "capacity": 1,
@@ -23163,9 +23163,9 @@
      "queues": {
       "general": {
        "capacity": 43,
-       "enrolled": 41,
+       "enrolled": 42,
        "free": 0,
-       "ranked_not_enrolled": 2
+       "ranked_not_enrolled": 1
       },
       "chronic": {
        "capacity": 1,
@@ -24240,8 +24240,8 @@
       "general": {
        "capacity": 32,
        "enrolled": 31,
-       "free": 0,
-       "ranked_not_enrolled": 1
+       "free": 1,
+       "ranked_not_enrolled": 0
       }
      }
     },
@@ -24738,9 +24738,9 @@
      "queues": {
       "general": {
        "capacity": 22,
-       "enrolled": 21,
+       "enrolled": 22,
        "free": 0,
-       "ranked_not_enrolled": 1
+       "ranked_not_enrolled": 0
       }
      }
     },
@@ -24824,9 +24824,9 @@
      "queues": {
       "general": {
        "capacity": 46,
-       "enrolled": 34,
+       "enrolled": 35,
        "free": 11,
-       "ranked_not_enrolled": 1
+       "ranked_not_enrolled": 0
       },
       "sop": {
        "capacity": 8,
@@ -28884,9 +28884,9 @@
      "queues": {
       "general": {
        "capacity": 27,
-       "enrolled": 22,
+       "enrolled": 23,
        "free": 4,
-       "ranked_not_enrolled": 1
+       "ranked_not_enrolled": 0
       }
      }
     }
@@ -28909,9 +28909,9 @@
      "queues": {
       "general": {
        "capacity": 13,
-       "enrolled": 4,
+       "enrolled": 5,
        "free": 4,
-       "ranked_not_enrolled": 5
+       "ranked_not_enrolled": 4
       }
      }
     },
@@ -30839,8 +30839,8 @@
      "queues": {
       "general": {
        "capacity": 39,
-       "enrolled": 39,
-       "free": 0,
+       "enrolled": 38,
+       "free": 1,
        "ranked_not_enrolled": 0
       }
      }
@@ -31270,9 +31270,9 @@
      "queues": {
       "general": {
        "capacity": 25,
-       "enrolled": 23,
+       "enrolled": 24,
        "free": 1,
-       "ranked_not_enrolled": 1
+       "ranked_not_enrolled": 0
       },
       "chronic": {
        "capacity": 1,
@@ -32201,9 +32201,9 @@
      "queues": {
       "general": {
        "capacity": 41,
-       "enrolled": 25,
+       "enrolled": 29,
        "free": 0,
-       "ranked_not_enrolled": 16
+       "ranked_not_enrolled": 12
       },
       "chronic": {
        "capacity": 3,
@@ -32660,8 +32660,8 @@
       "general": {
        "capacity": 13,
        "enrolled": 11,
-       "free": 1,
-       "ranked_not_enrolled": 1
+       "free": 2,
+       "ranked_not_enrolled": 0
       }
      }
     },
@@ -33924,8 +33924,8 @@
      "queues": {
       "general": {
        "capacity": 26,
-       "enrolled": 26,
-       "free": 0,
+       "enrolled": 25,
+       "free": 1,
        "ranked_not_enrolled": 0
       },
       "sop": {
@@ -35798,8 +35798,8 @@
      "queues": {
       "general": {
        "capacity": 25,
-       "enrolled": 25,
-       "free": 0,
+       "enrolled": 24,
+       "free": 1,
        "ranked_not_enrolled": 0
       },
       "chronic": {
@@ -35844,8 +35844,8 @@
      "queues": {
       "general": {
        "capacity": 26,
-       "enrolled": 26,
-       "free": 0,
+       "enrolled": 25,
+       "free": 1,
        "ranked_not_enrolled": 0
       },
       "chronic": {
@@ -37353,9 +37353,9 @@
      "queues": {
       "general": {
        "capacity": 40,
-       "enrolled": 0,
+       "enrolled": 1,
        "free": 33,
-       "ranked_not_enrolled": 7
+       "ranked_not_enrolled": 6
       },
       "chronic": {
        "capacity": 4,
