@@ -38,8 +38,11 @@ describe('free kindergarten places', () => {
     }
   })
 
-  test('a kindergarten page lists free places per group', async () => {
+  // With no fresh snapshot the site hides free places by design; the first flow fails
+  // for it once, and these two skip instead of failing for the same cause.
+  test('a kindergarten page lists free places per group', async testContext => {
     const data = usableFreePlaces(await freePlaces())
+    if (!data) return testContext.skip('no free places snapshot from the last 48 hours')
     const school = (await allSchools()).find(s =>
       usesSofiaKindergartenSystem(s) && schoolFreePlaces(data, s.id).some(entry => entry.free > 0))
     assert.ok(school, 'a municipal kindergarten with a free place today')
@@ -51,8 +54,9 @@ describe('free kindergarten places', () => {
     await section.getByRole('link', { name: 'kg.sofia.bg' }).waitFor()
   })
 
-  test('a search for a birth year shows that child\'s free places on the cards', async () => {
+  test('a search for a birth year shows that child\'s free places on the cards', async testContext => {
     const data = usableFreePlaces(await freePlaces())
+    if (!data) return testContext.skip('no free places snapshot from the last 48 hours')
     const year = schoolYear()
     const birthYear = year - 3  // the first kindergarten group
     const school = (await allSchools()).find(s =>
