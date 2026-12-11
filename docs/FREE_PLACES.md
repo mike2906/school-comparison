@@ -33,8 +33,10 @@ at 04:20 and 13:20 UTC (morning and afternoon in Sofia): about 570 requests at t
 about 8 minutes. It writes one snapshot, `bg/sofia/free-places.json`, to the public
 **`free-places-data` branch** (each commit replaces it; git history is the archive).
 A scan with no buildings, more than one record in five failing, or fewer than 80% of the
-last snapshot's buildings writes nothing and fails the run. A failed scheduled run opens
-(or comments on) the issue "Free places capture failing".
+last snapshot's buildings writes nothing and fails the capture step. The run stays green
+(no email): a failed scheduled run opens (or comments on) the `data-source` issue "Free
+places capture failing", and the next good run closes it (`.github/scripts/source-issue.sh`).
+The daily live-check session fixes open `data-source` issues.
 
 Snapshot: `meta` (`source`, `source_url`, `retrieved_at`, `as_of` = Sofia date,
 `school_years`) and `buildings`, each `source_id` (ИСОДЗ id), `family` (`kindergarten`,

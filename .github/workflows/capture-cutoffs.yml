@@ -65,12 +65,15 @@ jobs:
           ${{ inputs.force && '--force' || '' }}
 
       - name: Capture 8th-grade min/max files
+        id: ruo
         if: always()
         working-directory: backend
         timeout-minutes: 10
         run: uv run python -m scripts.capture_ruo_min_max --archive ../cutoff-archive
 
+      # A failed or cut-short scan still saves what it fetched; the next run continues.
       - name: Commit the archive
+        id: commit
         if: always()
         working-directory: cutoff-archive
         run: |
@@ -86,10 +89,10 @@ jobs:
       # kg.sofia.bg keeps only this school year, so a lasting failure loses rounds: one open
       # `data-source` issue (later failures comment), closed by the next good run.
       - name: Report
-        if: always() && github.event_name == 'schedule'
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-          OUTCOME: ${{ steps.capture.outcome }}
+          OUTCOME: ${{ (steps.capture.outcome == 'success' && steps.ruo.outcome == 'success' && steps.commit.outcome == 'success') && 'success' || format('capture {0}, 8th grade {1}, commit {2}', steps.capture.outcome, steps.ruo.outcome, steps.commit.outcome) }}
           TITLE: Admission cut-off capture failing
           DETAIL: kg.sofia.bg keeps only the current school year online, so a round missed for long is gone (docs/ADMISSION_CUTOFFS.md).
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

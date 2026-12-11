@@ -120,3 +120,6 @@ The workflow runs at 03:15, 16:15 and 21:15 UTC. A run checks the ИСОДЗ cal
 only when a round was published since the last full scan, or once a week. It fetches only
 (round, group) lists not yet archived, at two requests a second, and stops at a request
 budget so the next run continues. `workflow_dispatch` with `force` scans regardless.
+A failed capture keeps the run green and opens (or comments on) the `data-source` issue
+"Admission cut-off capture failing", closed by the next good run; the daily live-check
+session fixes open `data-source` issues.

@@ -55,6 +55,7 @@ jobs:
         run: uv run python -m scripts.capture_isodz_free_places --out ../free-places-data
 
       - name: Commit the snapshot
+        id: commit
         if: steps.capture.outcome == 'success'
         working-directory: free-places-data
         run: |
@@ -71,10 +72,10 @@ jobs:
       # needs a look within a day: one open `data-source` issue (later failures comment),
       # closed by the next good run. The daily live-check session picks it up.
       - name: Report
-        if: always() && github.event_name == 'schedule'
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
-          OUTCOME: ${{ steps.capture.outcome }}
+          OUTCOME: ${{ steps.commit.outcome == 'success' && 'success' || format('capture {0}, commit {1}', steps.capture.outcome, steps.commit.outcome) }}
           TITLE: Free places capture failing
           DETAIL: The site stops showing free places 48 hours after the last good snapshot (docs/FREE_PLACES.md).
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
