@@ -46,11 +46,17 @@ jobs:
         run: uv sync --locked
 
       - name: Capture
+        id: capture
         working-directory: backend
         timeout-minutes: 20
+        # A source that is down or blocks us is reported in one issue below, not as a red
+        # run that emails every time.
+        continue-on-error: true
         run: uv run python -m scripts.capture_isodz_free_places --out ../free-places-data
 
       - name: Commit the snapshot
+        id: commit
+        if: steps.capture.outcome == 'success'
         working-directory: free-places-data
         run: |
           git add -A
@@ -63,19 +69,15 @@ jobs:
           git push origin HEAD:free-places-data
 
       # The site hides free places two days after the last good capture, so a failure
-      # needs a look within a day. One open issue; later failures add a comment.
-      - name: Report a failure
-        if: failure() && github.event_name == 'schedule'
+      # needs a look within a day: one open `data-source` issue (later failures comment),
+      # closed by the next good run. The daily live-check session picks it up.
+      - name: Report
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ steps.commit.outcome == 'success' && 'success' || format('capture {0}, commit {1}', steps.capture.outcome, steps.commit.outcome) }}
+          TITLE: Free places capture failing
+          DETAIL: The site stops showing free places 48 hours after the last good snapshot (docs/FREE_PLACES.md).
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          title="Free places capture failing"
-          number="$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "in:title \"$title\"" --json number -q '.[0].number')"
-          if [ -n "$number" ]; then
-            gh issue comment "$number" -R "$GITHUB_REPOSITORY" --body "Failed again: $RUN_URL"
-          else
-            gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body "The free kindergarten places capture failed: $RUN_URL
-
-          The site stops showing free places 48 hours after the last good snapshot (docs/FREE_PLACES.md). Close this issue once a run succeeds."
-          fi
+        run: ../.github/scripts/source-issue.sh
+        working-directory: backend

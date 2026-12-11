@@ -22,6 +22,7 @@ concurrency:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   capture:
@@ -51,8 +52,12 @@ jobs:
         run: uv sync --locked
 
       - name: Capture
+        id: capture
         working-directory: backend
         timeout-minutes: 95
+        # A source that is down or blocks us is reported in one issue below, not as a red
+        # run that emails every time.
+        continue-on-error: true
         run: >-
           uv run python -m scripts.capture_isodz_cutoffs
           --archive ../cutoff-archive
@@ -60,12 +65,15 @@ jobs:
           ${{ inputs.force && '--force' || '' }}
 
       - name: Capture 8th-grade min/max files
+        id: ruo
         if: always()
         working-directory: backend
         timeout-minutes: 10
         run: uv run python -m scripts.capture_ruo_min_max --archive ../cutoff-archive
 
+      # A failed or cut-short scan still saves what it fetched; the next run continues.
       - name: Commit the archive
+        id: commit
         if: always()
         working-directory: cutoff-archive
         run: |
@@ -77,3 +85,16 @@ jobs:
           git -c user.name="cut-off capture" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "Capture admission rounds $(date -u +%Y-%m-%dT%H:%MZ)"
           git push origin HEAD:cutoff-data
+
+      # kg.sofia.bg keeps only this school year, so a lasting failure loses rounds: one open
+      # `data-source` issue (later failures comment), closed by the next good run.
+      - name: Report
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ (steps.capture.outcome == 'success' && steps.ruo.outcome == 'success' && steps.commit.outcome == 'success') && 'success' || format('capture {0}, 8th grade {1}, commit {2}', steps.capture.outcome, steps.ruo.outcome, steps.commit.outcome) }}
+          TITLE: Admission cut-off capture failing
+          DETAIL: kg.sofia.bg keeps only the current school year online, so a round missed for long is gone (docs/ADMISSION_CUTOFFS.md).
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: ../.github/scripts/source-issue.sh
+        working-directory: backend
