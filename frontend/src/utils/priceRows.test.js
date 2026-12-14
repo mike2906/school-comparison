@@ -264,5 +264,6 @@ test('sibling and employer rates are not the regular price (505)', () => {
 test('rowAgeGroupKeys: a bare "Предучилищна" names the preschool year (520)', () => {
   assert.deepEqual([...rowAgeGroupKeys({ age_group: 'Предучилищна', plan_name: 'Стандартна такса' })], ['preschool'])
   assert.deepEqual([...rowAgeGroupKeys({ age_group: 'Подготвителна' })], ['preschool'])
+  assert.deepEqual([...rowAgeGroupKeys({ age_group: null, plan_name: 'Предучилищна' })], ['preschool'])
   assert.deepEqual([...rowAgeGroupKeys({ age_group: 'Предучилищна подготовка по английски' })], [])
 })
