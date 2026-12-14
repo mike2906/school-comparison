@@ -260,3 +260,9 @@ test('sibling and employer rates are not the regular price (505)', () => {
   assert.equal(isClosedGroupFee({ plan_name: 'Entreprise < 50' }), true)
   assert.equal(isClosedGroupFee({ plan_name: 'Total droits scolaires (l\'année)' }), false)
 })
+
+test('rowAgeGroupKeys: a bare "Предучилищна" names the preschool year (520)', () => {
+  assert.deepEqual([...rowAgeGroupKeys({ age_group: 'Предучилищна', plan_name: 'Стандартна такса' })], ['preschool'])
+  assert.deepEqual([...rowAgeGroupKeys({ age_group: 'Подготвителна' })], ['preschool'])
+  assert.deepEqual([...rowAgeGroupKeys({ age_group: 'Предучилищна подготовка по английски' })], [])
+})
