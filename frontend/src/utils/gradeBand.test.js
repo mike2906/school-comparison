@@ -83,3 +83,21 @@ test('gradesNamedIn: a list of consecutive grades, ПУК, and a Cyrillic І in 
   // Not a run: grades 1 and 5 only, never 1 to 5.
   assert.deepEqual(gradesNamedIn('1 и 5 клас'), { from: 5, to: 5 })
 })
+
+test('gradesNamedIn: grades written as words (571, 300)', () => {
+  const cases = {
+    'ПЪРВИ – ТРЕТИ КЛАС': { from: 1, to: 3 },
+    'ЧЕТВЪРТИ – ШЕСТИ КЛАС': { from: 4, to: 6 },
+    'СЕДМИ КЛАС': { from: 7, to: 7 },
+    'ОСМИ – ЕДИНАДЕСЕТИ КЛАС': { from: 8, to: 11 },
+    'Първи клас': { from: 1, to: 1 },
+    'от първи до седми клас': { from: 1, to: 7 },
+  }
+  for (const [text, band] of Object.entries(cases)) assert.deepEqual(gradesNamedIn(text), band, text)
+  assert.deepEqual(gradesNamedIn('ПЪРВИ – ТРЕТИ КЛАС И ЧЕТВЪРТИ – ШЕСТИ КЛАС'), { from: 1, to: 6 })
+  // Not grades: a first term, a preschool course, top-ranked pupils, a list's last word.
+  for (const text of ['Таксата за първи срок', 'Подготовка за първи клас', 'Готови за първи клас',
+    'Отстъпка за първи класиран', 'седми и осми клас', 'първи, втори клас']) {
+    assert.equal(gradesNamedIn(text), null, text)
+  }
+})

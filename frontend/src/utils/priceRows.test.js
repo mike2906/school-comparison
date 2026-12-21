@@ -267,3 +267,11 @@ test('rowAgeGroupKeys: a bare "Предучилищна" names the preschool yea
   assert.deepEqual([...rowAgeGroupKeys({ age_group: null, plan_name: 'Предучилищна' })], ['preschool'])
   assert.deepEqual([...rowAgeGroupKeys({ age_group: 'Предучилищна подготовка по английски' })], [])
 })
+
+test('rowAgeGroupKeys: worded grades (571)', () => {
+  assert.deepEqual([...rowAgeGroupKeys({ age_group: 'ПЪРВИ – ТРЕТИ КЛАС' })], ['grade_1_4'])
+  assert.deepEqual([...rowAgeGroupKeys({ age_group: 'СЕДМИ КЛАС' })], ['grade_5_7'])
+  // 581's "Reception year" is its intensive 8th-grade year, so no guess is made.
+  assert.deepEqual([...rowAgeGroupKeys({ age_group: 'Reception year', plan_name: 'Reception year' })], [])
+  assert.deepEqual([...rowAgeGroupKeys({ age_group: null, plan_name: 'Подготовка за първи клас' })], [])
+})
