@@ -94,6 +94,10 @@ test('gradesNamedIn: grades written as words (571, 300)', () => {
     'от първи до седми клас': { from: 1, to: 7 },
   }
   for (const [text, band] of Object.entries(cases)) assert.deepEqual(gradesNamedIn(text), band, text)
-  // A first term is not a first grade.
-  assert.equal(gradesNamedIn('Таксата за първи срок'), null)
+  assert.deepEqual(gradesNamedIn('ПЪРВИ – ТРЕТИ КЛАС И ЧЕТВЪРТИ – ШЕСТИ КЛАС'), { from: 1, to: 6 })
+  // Not grades: a first term, a preschool course, top-ranked pupils, a list's last word.
+  for (const text of ['Таксата за първи срок', 'Подготовка за първи клас', 'Готови за първи клас',
+    'Отстъпка за първи класиран', 'седми и осми клас', 'първи, втори клас']) {
+    assert.equal(gradesNamedIn(text), null, text)
+  }
 })

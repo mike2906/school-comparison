@@ -157,8 +157,8 @@ const BOTH_RE = /ясл(?:а|и)\s*(?:и|\/|,)\s*(?:детск[аи] )?(?:гра
 const PRE_K_RE = /(?<![\p{L}])pre[- ]?k(?:indergarten)?(?![\p{L}])/u
 const KINDERGARTEN_TO_GRADE_RE = /(?<![\p{L}-])kindergarten\s*(?:-|to|through)\s*(?:grades?\s*)?\d/u
 const UPPER_SCHOOL_RE = /(?<![\p{L}])(?:igcse|a-levels?|a levels|(?:first|second|1st|2nd) year a level|a level (?:first|second|1st|2nd) year|ib diploma)(?![\p{L}])/u
-// 555's English "PREPARATORY GROUP | YEAR 2" too, 581's "Reception year" (the British year before Year 1), and 520's bare "Предучилищна" as a whole group or plan name.
-const PRESCHOOL_NAME_RE = /подготвителн[аи] груп|предучилищн[аи] груп|предучилищен клас|(?:^|\/)\s*(?:предучилищн[аи]|подготвителн[аи])\s*(?:$|\/)|подготвителен клас|(?<![\p{L}])п[гк]у?(?![\p{L}])|pre-?school|preparatory (?:group|class|year)|reception (?:year|class)/u
+// 555's English "PREPARATORY GROUP | YEAR 2" too, and 520's bare "Предучилищна" as a whole group or plan name.
+const PRESCHOOL_NAME_RE = /подготвителн[аи] груп|предучилищн[аи] груп|предучилищен клас|(?:^|\/)\s*(?:предучилищн[аи]|подготвителн[аи])\s*(?:$|\/)|подготвителен клас|(?<![\p{L}])п[гк]у?(?![\p{L}])|pre-?school|preparatory (?:group|class|year)/u
 
 // French school stages (505, the Lycée français): très petite section takes two year olds,
 // petite, moyenne and grande section the first to third groups, élémentaire (CP to CM2) the
