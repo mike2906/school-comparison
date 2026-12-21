@@ -34,8 +34,16 @@ function normalize(text) {
     .trim()
 }
 
+// Grades written as words: "ПЪРВИ – ТРЕТИ КЛАС", "СЕДМИ КЛАС", "Първи клас" (571, 300).
+const GRADE_WORDS = {
+  първи: 1, втори: 2, трети: 3, четвърти: 4, пети: 5, шести: 6, седми: 7, осми: 8, девети: 9,
+  десети: 10, единадесети: 11, единайсети: 11, дванадесети: 12, дванайсети: 12,
+}
+const GRADE_WORD_ITEM = `(${Object.keys(GRADE_WORDS).join('|')})`
+
 function gradeOf(token) {
   if (!token) return null
+  if (Object.hasOwn(GRADE_WORDS, token)) return GRADE_WORDS[token]
   if (PRESCHOOL_RE.test(token)) return 0
   if (/^\d+$/.test(token)) {
     const value = Number(token)
@@ -96,6 +104,7 @@ const GRADES_IN_TEXT_RES = [
   new RegExp(`(?<![\\p{L}\\p{N}.])${GRADE_ITEM}\\s*(?:клас|кл(?!\\p{L}))`, 'gu'),
   new RegExp(`(?<![\\p{L}])grades?\\s+${GRADE_ITEM}(?:\\s*(?:-|to)\\s*${GRADE_ITEM})?(?![\\p{L}\\p{N}])`, 'gu'),
   new RegExp(`(?<![\\p{L}\\p{N}])(\\d{1,2})(?:st|nd|rd|th)\\s+grade(?![\\p{L}])`, 'gu'),
+  new RegExp(`(?<![\\p{L}])(?:от\\s+)?${GRADE_WORD_ITEM}(?:\\s*(?:-|до)\\s*${GRADE_WORD_ITEM})?\\s*(?:клас|кл(?!\\p{L}))`, 'gu'),
 ]
 
 // A list of grades: "7, 8, 9, 10, 11, 12 клас", "1, 2, 3, 4, 5, 6 и 7 клас" (170, 520). Only
